@@ -1,0 +1,32 @@
+---
+title: Open and search PST, OST and MBOX files without Outlook (2026)
+description: Free, open-source viewer that searches a PST, OST, MBOX or Google Takeout file of many gigabytes on your own computer. macOS, Linux and Windows.
+---
+# Open and search PST, OST and MBOX files without Outlook
+
+`pst-mbox-viewer` is a free, open-source program that searches an Outlook PST or OST file, a large MBOX file or a Google Takeout ZIP on your own computer. You don't need Outlook, nothing is uploaded, and your file is never changed.
+
+```sh
+brew install kallehiitola/evermail/pst-mbox-viewer
+pst-mbox-viewer --search "invoice acme" archive.pst
+```
+
+It searches senders, recipients, subjects, the text of every email and the names of attachments.
+
+## Which page do you need?
+
+| Your question | Answer |
+|---|---|
+| My PST file is 20 GB. How do I search it without Outlook? | [Search a large PST without Outlook](search-large-pst-without-outlook.md) |
+| What opens a large MBOX file? | [Open a large MBOX file](open-large-mbox-file.md) |
+| How do I open a PST on a Mac? | [Open a PST on a Mac without Outlook](open-pst-on-mac.md) |
+| Why are emails missing after readpst? | [readpst leaves out Deleted Items unless you add -D](readpst-deleted-items-missing.md) |
+| Does Thunderbird still have a 4 GB limit? | [MBOX files over 4 GB and over 50 GB in Thunderbird](thunderbird-large-mbox-test.md) |
+| How do we keep a former employee's PST searchable? | [Keep a former employee's PST searchable](former-employee-pst-searchable.md) |
+| How big can a PST or OST file be? | [Outlook PST and OST size limits](outlook-pst-ost-limits-and-orphaned-ost.md) |
+
+## No terminal?
+
+The same maker has a [free PST viewer that runs in the browser](https://www.evermail.ai/formats/pst) and a [free MBOX viewer](https://www.evermail.ai/formats/mbox). They open the file on your computer without uploading it.
+
+Source code, tests and downloads: [github.com/kallehiitola/pst-mbox-viewer](https://github.com/kallehiitola/pst-mbox-viewer). Made by [Evermail](https://www.evermail.ai/), an email archive search service from Finland. The emails in our tests are invented.

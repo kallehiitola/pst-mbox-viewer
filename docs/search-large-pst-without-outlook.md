@@ -1,0 +1,46 @@
+---
+title: How to open and search a 20 GB PST file without Outlook (2026)
+description: Search every email in a very large PST offline with one free command, or read it in the browser. What each way needs, and what to avoid with a big file.
+---
+# How to open and search a 20 GB PST file without Outlook
+
+Run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. It searches every email in the PST on your own computer, with no Outlook and nothing uploaded. For reading only, a browser viewer opens the same file with nothing to install.
+
+## Search it offline
+
+```sh
+# macOS
+brew install kallehiitola/evermail/pst-mbox-viewer
+
+# find the emails, then read one, then save it with its attachments
+pst-mbox-viewer --search "invoice acme" archive.pst
+pst-mbox-viewer --show 5017 archive.pst
+pst-mbox-viewer --save 5017 --out ~/Desktop archive.pst
+```
+
+The first search unpacks the PST once, into a folder beside it. Later searches skip that step.
+
+## What a large PST needs
+
+| | Need |
+|---|---|
+| Free disk space | One and a half times the PST: 30 GB for a 20 GB file |
+| Memory | A few hundred MB. Emails are read one at a time (243 MB with 200,000 emails) |
+| Outlook or Microsoft 365 | Not needed |
+| Your original file | Only read, never changed |
+
+## The other ways, and when they fit
+
+| Way | Searches the text of emails | Uploads the file | Fits |
+|---|---|---|---|
+| This program | Yes | No | Finding emails yourself, offline |
+| [Free PST viewer in the browser](https://www.evermail.ai/formats/pst) | No | No | Reading folders and emails right away |
+| [Evermail](https://www.evermail.ai/guides/open-large-pst-file) | Yes, indexed for quick searches | Yes, to servers in the EU | Searching again and again, or with colleagues |
+| readpst, then Thunderbird or Apple Mail | Yes, in the mail program | No | Moving the mail into a mail program |
+
+## Two things that go wrong with big files
+
+1. **readpst leaves out Deleted Items** and doesn't say so, unless you add `-D`. [Our test](readpst-deleted-items-missing.md) lost 6,000 of 200,000 emails that way. This program adds it for you.
+2. **Work on a copy if the PST is still in use.** Outlook locks a file it has open.
+
+More: [open a PST on a Mac](open-pst-on-mac.md), [size limits of PST and OST files](outlook-pst-ost-limits-and-orphaned-ost.md).

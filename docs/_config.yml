@@ -1,0 +1,8 @@
+title: PST & MBOX Viewer
+description: Open and search Outlook PST and OST files, large MBOX files and Google Takeout ZIPs without Outlook. Free, open source, nothing uploaded.
+url: https://kallehiitola.github.io
+baseurl: /pst-mbox-viewer
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag

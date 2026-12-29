@@ -2,6 +2,8 @@
 
 **Open, search and read Outlook PST and OST files, multi-gigabyte MBOX files and Google Takeout ZIPs on your own computer. No Outlook, nothing uploaded, and your file is never changed.**
 
+Questions answered one by one: [20 GB PST without Outlook](https://kallehiitola.github.io/pst-mbox-viewer/search-large-pst-without-outlook), [large MBOX file](https://kallehiitola.github.io/pst-mbox-viewer/open-large-mbox-file), [PST on a Mac](https://kallehiitola.github.io/pst-mbox-viewer/open-pst-on-mac), [emails missing after readpst](https://kallehiitola.github.io/pst-mbox-viewer/readpst-deleted-items-missing), [Thunderbird and 50 GB files](https://kallehiitola.github.io/pst-mbox-viewer/thunderbird-large-mbox-test).
+
 macOS, Linux and Windows. One Python file, MIT licence. Made by [Evermail](https://www.evermail.ai/?utm_source=github-pst-mbox-inspect), the email archive search service from Finland.
 
 ## Open and search a PST file without Outlook
