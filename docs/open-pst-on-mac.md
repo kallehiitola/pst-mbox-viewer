@@ -17,7 +17,7 @@ The number at the start of each line opens that email: `pst-mbox-viewer --show 5
 
 ## 2. Read it in Safari or Chrome
 
-Open the [free PST viewer for Mac](https://www.evermail.ai/formats/pst-viewer-mac) and drop the file on it. Your folders and emails show up in the browser, and the file is not uploaded.
+Open the [free PST viewer for Mac](https://www.evermail.ai/formats/pst-viewer-mac) and drop the file on it. Your folders and emails show up in the browser, a search box finds them by sender, recipient or subject, and the file is not uploaded.
 
 ## 3. Bring it into Apple Mail
 

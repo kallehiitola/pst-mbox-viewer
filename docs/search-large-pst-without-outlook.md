@@ -4,7 +4,7 @@ description: Search every email in a very large PST offline with one free comman
 ---
 # How to open and search a 20 GB PST file without Outlook
 
-Run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. It searches every email in the PST on your own computer, with no Outlook and nothing uploaded. For reading only, a browser viewer opens the same file with nothing to install.
+Run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. It searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
 
 ## Search it offline
 
@@ -31,12 +31,12 @@ The first search unpacks the PST once, into a folder beside it. Later searches s
 
 ## The other ways, and when they fit
 
-| Way | Searches the text of emails | Uploads the file | Fits |
+| Way | Searches | Uploads the file | Fits |
 |---|---|---|---|
-| This program | Yes | No | Finding emails yourself, offline |
-| [Free PST viewer in the browser](https://www.evermail.ai/formats/pst) | No | No | Reading folders and emails right away |
-| [Evermail](https://www.evermail.ai/guides/open-large-pst-file) | Yes, indexed for quick searches | Yes, to servers in the EU | Searching again and again, or with colleagues |
-| readpst, then Thunderbird or Apple Mail | Yes, in the mail program | No | Moving the mail into a mail program |
+| This program | Sender, subject, text, attachment names | No | Finding emails yourself, offline |
+| [Free PST viewer in the browser](https://www.evermail.ai/formats/pst) | Sender, recipients, subject | No | Reading folders and finding an email right away |
+| [Evermail](https://www.evermail.ai/guides/open-large-pst-file) | Everything in the emails, indexed for quick searches | Yes, to servers in the EU | Searching again and again, or with colleagues |
+| readpst, then Thunderbird or Apple Mail | Everything, in the mail program | No | Moving the mail into a mail program |
 
 ## Two things that go wrong with big files
 
