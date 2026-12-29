@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pst-mbox-inspect: open, search and save emails from MBOX files and Google Takeout archives of any size, and check Outlook PST/OST files. Offline, no dependencies."""
+"""pst-mbox-viewer: open, search and save emails from Outlook PST/OST files, MBOX files and Google Takeout archives of any size. Offline. PST and OST files need the free program readpst (libpst); the rest needs nothing."""
 
 import argparse
 import collections
@@ -13,12 +13,15 @@ import json
 import os
 import re
 import shlex
+import shutil
 import struct
+import subprocess
 import sys
 import tarfile
+import tempfile
 import zipfile
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 PST_MAGIC = b"!BDN"
 OUTLOOK_ANSI_LIMIT_GB = 2.0
 OUTLOOK_UNICODE_DEFAULT_GB = 50.0
@@ -92,6 +95,51 @@ def inspect_pst_ost(path: str, size: int) -> dict:
     }
 
 
+def is_pst(path: str) -> bool:
+    if not os.path.isfile(path):
+        return False
+    with open(path, "rb") as f:
+        return f.read(4) == PST_MAGIC
+
+
+def convert_pst(path: str) -> str:
+    """Turn a PST or OST into a folder of MBOX files beside it with readpst, once. The PST itself is only read."""
+    path = os.path.abspath(path)
+    folder, stat = path + ".mail", os.stat(path)
+    made_from = f"{stat.st_size} {stat.st_mtime_ns}"
+    mark = os.path.join(folder, ".made-from")
+    if os.path.exists(folder):
+        if os.path.isfile(mark):
+            with open(mark) as f:
+                if f.read() == made_from:
+                    return folder
+        raise ValueError(f"{folder} does not belong to this version of the file. Rename or delete it, then run this again")
+    readpst = shutil.which("readpst")
+    if not readpst:
+        raise ValueError(
+            "a PST or OST needs the free program readpst. macOS: brew install libpst. Ubuntu, Debian and WSL: sudo apt install pst-utils. "
+            "On Windows, or without installing anything, open it in your browser with no upload: https://www.evermail.ai/formats/pst")
+    parent = os.path.dirname(path)
+    need = stat.st_size * 3 // 2  # attachments grow by a third when written as mail
+    if shutil.disk_usage(parent).free < need:
+        raise ValueError(f"not enough room beside the file: {fmt_bytes(need)} free space needed in {parent}")
+    print(f"Reading {fmt_bytes(stat.st_size)} with readpst. Only the first time; the emails are kept in {clean(folder)}", file=sys.stderr)
+    work = tempfile.mkdtemp(prefix=os.path.basename(folder) + ".", dir=parent)
+    try:
+        with subprocess.Popen([readpst, "-r", "-t", "e", "-o", work, path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as run:
+            for line in run.stdout:
+                print("  " + clean(line.decode("utf-8", "replace")).strip(), file=sys.stderr)
+        if run.returncode:
+            raise ValueError(f"readpst could not read {path} (exit code {run.returncode})")
+        with open(os.path.join(work, ".made-from"), "w") as f:
+            f.write(made_from)
+        os.rename(work, folder)
+    except BaseException:  # also Ctrl+C: never leave half a mailbox behind
+        shutil.rmtree(work, ignore_errors=True)
+        raise
+    return folder
+
+
 def is_separator(line: bytes, loose: bool) -> bool:
     return line.startswith(b"From ") and (loose or SEPARATOR.match(line) is not None)
 
@@ -145,7 +193,7 @@ def open_mailbox(path: str):
     else:
         with open(path, "rb") as f:
             if f.read(5) != b"From ":
-                raise ValueError(f"{path} is not an MBOX file or a Google Takeout ZIP or TGZ")
+                raise ValueError(f"{path} is not a PST, OST or MBOX file or a Google Takeout ZIP or TGZ")
             f.seek(0)
             yield f, os.path.basename(path)
 
@@ -208,10 +256,10 @@ def row(n: int, msg) -> dict:
     return {"number": n, "date": day, "from": header(msg, "From"), "to": header(msg, "To"), "subject": header(msg, "Subject"), "attachments": file_names(msg)}
 
 
-def find_messages(f, query: str = "", sender: str = "", since: str = "", until: str = ""):
-    """Yield (number, message, row) for every message with all the words; "quoted words" stay together."""
+def find_messages(messages, query: str = "", sender: str = "", since: str = "", until: str = ""):
+    """Yield (row, mailbox) for every message with all the words; "quoted words" stay together."""
     words = [w.lower() for w in shlex.split(query)]
-    for n, raw in enumerate(iter_messages(f), 1):
+    for n, raw, box in messages:
         msg = parse(without_files(raw))
         r = row(n, msg)
         if sender.lower() not in r["from"].lower() or (since and r["date"] < since) or (until and (not r["date"] or r["date"] > until)):
@@ -223,76 +271,91 @@ def find_messages(f, query: str = "", sender: str = "", since: str = "", until: 
                 text = " ".join(body_text(msg).lower().split())
                 if any(w not in text for w in missing):
                     continue
-        yield n, msg, r
+        yield r, box
 
 
-def print_matches(args, f, mailbox: str = "") -> int:
+def print_matches(args, messages) -> int:
     """Print the emails asked for. In a folder of mailboxes, name the file each one is in."""
-    count = 0
-    for n, _, r in find_messages(f, args.search or "", args.sender, args.since, args.until):
+    count, last = 0, ""
+    for r, box in find_messages(messages, args.search or "", args.sender, args.since, args.until):
         count += 1
-        if mailbox:
-            r["mailbox"] = mailbox
-            if count == 1 and not args.json:
-                print(f"\n{clean(mailbox)}")
+        if box:
+            r["mailbox"] = box
+            if box != last and not args.json:
+                print(f"\n{clean(box)}")
+            last = box
         clip = f"  [{len(r['attachments'])} attached]" if r["attachments"] else ""
-        print(json.dumps(r, ensure_ascii=False) if args.json else f"{n:>7}  {r['date'] or '?':10}  {r['from'][:34]:34}  {r['subject'][:70]}{clip}")
+        print(json.dumps(r, ensure_ascii=False) if args.json else f"{r['number']:>7}  {r['date'] or '?':10}  {r['from'][:34]:34}  {r['subject'][:70]}{clip}")
     return count
 
 
-def read_folder(args) -> int:
-    """List or search every MBOX file in a folder and its subfolders, such as the one readpst writes from a PST."""
+def open_wanted(args, messages) -> int:
+    """Print or save the emails with the wanted numbers."""
+    left = set(args.show or []) | set(args.save or [])
+    for n, raw, _ in messages:
+        if n not in left:
+            continue
+        left.discard(n)
+        if n in (args.show or []):
+            msg = parse(raw)
+            for h in ("From", "To", "Cc", "Date", "Subject"):
+                if msg.get(h):
+                    print(f"{h}: {header(msg, h)}")
+            names = file_names(msg)
+            if names:
+                print("Attachments: " + ", ".join(names))
+            print("\n" + body_text(msg).strip() + "\n")
+        if n in (args.save or []):
+            out = os.path.join(args.out, f"message-{n}.eml")
+            with open(out, "xb") as o:  # never overwrites
+                o.write(raw.split(b"\n", 1)[1])
+            print(f"Saved {out}", file=sys.stderr)
+        if not left:
+            break
+    if left:
+        print("No email with this number: " + ", ".join(map(str, sorted(left))), file=sys.stderr)
+    return 1 if left else 0
+
+
+def mailboxes(folder: str) -> list:
+    """Every MBOX file in a folder and its subfolders, such as the one readpst writes from a PST."""
     boxes = []
-    for folder, _, names in os.walk(args.files[0]):
-        for path in (os.path.join(folder, name) for name in names):
+    for where, _, names in os.walk(folder):
+        for path in (os.path.join(where, name) for name in names):
             if os.path.isfile(path):
                 with open(path, "rb") as f:
                     if f.read(5) == b"From ":
                         boxes.append(path)
     if not boxes:
-        raise ValueError(f"No MBOX file in {args.files[0]}")
-    if args.show or args.save:
-        raise ValueError("--show and --save need one mailbox file, not a folder")
-    count = 0
-    for path in sorted(boxes):
+        raise ValueError(f"No MBOX file in {folder}")
+    return sorted(boxes)
+
+
+def messages_of(boxes: list):
+    """Number the emails of all the mailboxes through, so --show and --save work on a whole folder or PST."""
+    n = 0
+    for path in boxes:
         with open(path, "rb") as f:
-            count += print_matches(args, f, path)
-    print(f"{count} email(s) in {len(boxes)} mailbox(es)", file=sys.stderr)
-    return 0
+            for raw in iter_messages(f):
+                n += 1
+                yield n, raw, path
 
 
 def read_mail(args) -> int:
-    if os.path.isdir(args.files[0]):
-        return read_folder(args)
-    with open_mailbox(args.files[0]) as (f, name):
-        print(f"Mailbox: {clean(name)}", file=sys.stderr)
-        if args.show or args.save:
-            wanted = set(args.show or []) | set(args.save or [])
-            left = set(wanted)
-            for n, raw in enumerate(iter_messages(f), 1):
-                if n not in left:
-                    continue
-                left.discard(n)
-                if n in (args.show or []):
-                    msg = parse(raw)
-                    for h in ("From", "To", "Cc", "Date", "Subject"):
-                        if msg.get(h):
-                            print(f"{h}: {header(msg, h)}")
-                    names = file_names(msg)
-                    if names:
-                        print("Attachments: " + ", ".join(names))
-                    print("\n" + body_text(msg).strip() + "\n")
-                if n in (args.save or []):
-                    out = os.path.join(args.out, f"message-{n}.eml")
-                    with open(out, "xb") as o:  # never overwrites
-                        o.write(raw.split(b"\n", 1)[1])
-                    print(f"Saved {out}", file=sys.stderr)
-                if not left:
-                    break
-            if left:
-                print("Not in this mailbox: " + ", ".join(map(str, sorted(left))), file=sys.stderr)
-            return 1 if left else 0
-        print(f"{print_matches(args, f)} email(s)", file=sys.stderr)
+    path = args.files[0]
+    if is_pst(path):
+        path = convert_pst(path)
+    work = open_wanted if args.show or args.save else print_matches
+    if os.path.isdir(path):
+        boxes = mailboxes(path)
+        result, where = work(args, messages_of(boxes)), f" in {len(boxes)} mailbox(es)"
+    else:
+        with open_mailbox(path) as (f, name):
+            print(f"Mailbox: {clean(name)}", file=sys.stderr)
+            result, where = work(args, ((n, raw, "") for n, raw in enumerate(iter_messages(f), 1))), ""
+    if work is open_wanted:
+        return result
+    print(f"{result} email(s){where}", file=sys.stderr)
     return 0
 
 
@@ -428,6 +491,7 @@ def print_human(res: dict) -> None:
     if "pst_type" in res:
         print(f"Type:   {res['pst_type']} (encoding: {res['encoding']})")
         print(f"Health: {res['outlook_limit_status']}")
+        print(f"Open:   pst-mbox-viewer --list {shlex.quote(res['path'])}")
     elif "warning" in res:
         print(f"Warn:   {res['warning']}")
     if "message_count" in res:
@@ -451,11 +515,11 @@ def print_human(res: dict) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        prog="pst-mbox-inspect",
-        description="Open, search and save emails from MBOX files and Google Takeout archives of any size, and check Outlook PST/OST files. Offline.",
+        prog="pst-mbox-viewer",
+        description="Open, search and save emails from Outlook PST and OST files, MBOX files and Google Takeout archives of any size. Offline.",
     )
     ap.add_argument("files", nargs="+", help="One or more .pst, .ost, .mbox, .eml, .zip, or .tgz archive files")
-    mail = ap.add_argument_group("open and search one MBOX file, a folder of them, or the largest one inside a Google Takeout ZIP or TGZ")
+    mail = ap.add_argument_group("open and search one PST, OST or MBOX file, a folder of MBOX files, or the largest one inside a Google Takeout ZIP or TGZ")
     mail.add_argument("--list", action="store_true", help="List every email: number, date, sender, subject")
     mail.add_argument("--search", metavar="WORDS", help="List emails with all these words; \"two words\" in quotes stay together")
     mail.add_argument("--from", dest="sender", metavar="TEXT", default="", help="Only emails whose sender contains this")
@@ -466,18 +530,16 @@ def main(argv=None) -> int:
     mail.add_argument("--out", metavar="DIR", default=".", help="Folder for --save (default: this one)")
     ap.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     ap.add_argument("--max-messages", type=int, default=0, help="Stop scanning MBOX after N messages (0 = full scan)")
-    ap.add_argument("--version", action="version", version=f"pst-mbox-inspect {VERSION}")
+    ap.add_argument("--version", action="version", version=f"pst-mbox-viewer {VERSION}")
     args = ap.parse_args(argv)
 
     if args.list or args.search or args.sender or args.since or args.until or args.show or args.save:
         if len(args.files) != 1:
             ap.error("open one mailbox at a time")
-        if args.files[0].lower().endswith((".pst", ".ost")):
-            ap.error("this tool checks PST and OST files but does not read their emails; see https://www.evermail.ai/guides/open-large-pst-file")
         try:
             return read_mail(args)
         except (OSError, ValueError, zipfile.BadZipFile, tarfile.TarError) as e:
-            print(f"pst-mbox-inspect: {e}", file=sys.stderr)
+            print(f"pst-mbox-viewer: {e}", file=sys.stderr)
             return 1
 
     for path in args.files:

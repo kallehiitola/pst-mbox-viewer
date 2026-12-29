@@ -4,7 +4,7 @@ Technical reference for IT administrators, eDiscovery teams, and developers insp
 
 ## 1. Outlook PST and OST Binary Formats & Default Size Limits
 
-Microsoft Outlook stores local archives (`.pst`) and cached Exchange/Microsoft 365 replicas (`.ost`) in the Personal Folder File (PFF / `!BDN`) binary format. Running `pst-mbox-inspect archive.pst` or `pst-mbox-inspect archive.ost` reads the header bytes (offset `0x0000` magic `!BDN` and `wVer` at `0x000A`) in constant time without modifying the file:
+Microsoft Outlook stores local archives (`.pst`) and cached Exchange/Microsoft 365 replicas (`.ost`) in the Personal Folder File (PFF / `!BDN`) binary format. Running `pst-mbox-viewer archive.pst` or `pst-mbox-viewer archive.ost` reads the header bytes (offset `0x0000` magic `!BDN` and `wVer` at `0x000A`) in constant time without modifying the file:
 
 | Format | `wVer` | Outlook versions | Default `WarnLargeFileSize` / `WarnFileSize` | Default `MaxLargeFileSize` / `MaxFileSize` |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Unlike `.pst` files, an `.ost` file is tied to the specific Exchange/Microsoft 3
 Recommended recovery checklist:
 
 1. **Copy first, never edit in place.** Copy the `.ost` file from `AppData\Local\Microsoft\Outlook` before deleting the Windows profile or rebuilding the cache.
-2. **Verify header health offline.** Run `pst-mbox-inspect orphaned.ost` (or use the zero-upload browser checker at https://www.evermail.ai/tools/ost-checker?utm_source=github-pst-mbox-inspect) to confirm `!BDN` magic bytes, ANSI vs Unicode version, and whether the file length matches the header EOF.
+2. **Verify header health offline.** Run `pst-mbox-viewer orphaned.ost` (or use the zero-upload browser checker at https://www.evermail.ai/tools/ost-checker?utm_source=github-pst-mbox-inspect) to confirm `!BDN` magic bytes, ANSI vs Unicode version, and whether the file length matches the header EOF.
 3. **Remember Cached Exchange Mode scope.** An `.ost` only holds messages Outlook synced locally (default 1, 3, or 12 months depending on disk size unless configured to All).
 4. **Search and export without Exchange.** Upload the orphaned `.ost` directly to Evermail (EU Azure hosting, no separate file-size limit up to 100 GB per file) to browse, search, query via Claude MCP, or export to verified PST (up to 10 GB per PST), EML, CSV, or MBOX. Full guide:
    https://www.evermail.ai/guides/open-orphaned-ost-file-without-exchange?utm_source=github-pst-mbox-inspect
@@ -41,7 +41,7 @@ Recommended recovery checklist:
 Google Takeout exports Gmail history as one or more sequential `.mbox` files packed inside `.zip` or `.tgz` archives. Plain text editors crash trying to load 20 GB+ files into RAM, and desktop clients (Thunderbird, Apple Mail) duplicate gigabytes onto your local SSD during import.
 
 - **Offline streaming inspection (constant memory):**
-  `pst-mbox-inspect "All mail Including Spam and Trash.mbox"` or `pst-mbox-inspect takeout.zip`
+  `pst-mbox-viewer "All mail Including Spam and Trash.mbox"` or `pst-mbox-viewer takeout.zip`
 - **Zero-upload browser inspection (4 MB chunk streaming):**
   https://www.evermail.ai/tools/mbox-checker?utm_source=github-pst-mbox-inspect
 - **Direct cloud search & Claude MCP without unzipping:**

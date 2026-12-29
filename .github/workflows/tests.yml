@@ -1,0 +1,36 @@
+name: tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pst-utils
+      - if: runner.os == 'macOS'
+        run: brew install libpst
+      - run: python tests/test_viewer.py -v
+        if: runner.os == 'Windows'
+      - run: python3 tests/test_viewer.py -v
+        if: runner.os != 'Windows'
+  # Started by hand after a release: the install line of the README, on a clean Mac.
+  homebrew:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install kallehiitola/evermail/pst-mbox-viewer
+      - run: |
+          pst-mbox-viewer --version
+          pst-mbox-viewer --search invoice tests/sample.pst | tee found.txt
+          test "$(grep -c -E '^ +[0-9]+  20' found.txt)" -gt 0
+          pst-mbox-viewer --show 1 tests/sample.pst
+          pst-mbox-inspect --version

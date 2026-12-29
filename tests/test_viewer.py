@@ -6,6 +6,7 @@ import io
 import json
 import os
 import pathlib
+import shutil
 import struct
 import tarfile
 import tempfile
@@ -13,8 +14,8 @@ import unittest
 import zipfile
 from unittest import mock
 
-SCRIPT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bin", "pst-mbox-inspect"))
-loader = importlib.machinery.SourceFileLoader("pst_mbox_inspect", SCRIPT)
+SCRIPT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bin", "pst-mbox-viewer"))
+loader = importlib.machinery.SourceFileLoader("pst_mbox_viewer", SCRIPT)
 spec = importlib.util.spec_from_loader(loader.name, loader)
 mod = importlib.util.module_from_spec(spec)
 loader.exec_module(mod)
@@ -106,7 +107,7 @@ class ReadMailTests(unittest.TestCase):
 
     def numbers(self, **k):
         with open(self.path, "rb") as f:
-            return [n for n, _, _ in mod.find_messages(f, **k)]
+            return [r["number"] for r, _ in mod.find_messages(((n, raw, "") for n, raw in enumerate(mod.iter_messages(f), 1)), **k)]
 
     def run_main(self, *args):
         out, err = io.StringIO(), io.StringIO()
@@ -188,7 +189,9 @@ class ReadMailTests(unittest.TestCase):
         self.assertIn("4 email(s) in 2 mailbox(es)", err)
         _, out, _ = self.run_main("--json", "--search", "budget", out_dir)
         self.assertEqual(json.loads(out.splitlines()[0])["mailbox"], inbox)
-        self.assertEqual(self.run_main("--show", "1", out_dir)[0], 1)
+        self.assertEqual([json.loads(line)["number"] for line in out.splitlines()], [1, 2, 4, 5])  # numbered through
+        self.assertIn("quarterly budget", self.run_main("--show", "4", out_dir)[1])
+        self.assertEqual(self.run_main("--show", "7", out_dir)[0], 1)
         self.assertEqual(self.run_main("--list", self.dir.name + "/out/Sent Items/")[0], 0)
         os.mkdir(os.path.join(self.dir.name, "empty"))
         self.assertIn("No MBOX file", self.run_main("--list", os.path.join(self.dir.name, "empty"))[2])
@@ -198,9 +201,85 @@ class ReadMailTests(unittest.TestCase):
     def test_other_files_get_a_plain_refusal(self):
         code, _, err = self.run_main("--list", SCRIPT)
         self.assertEqual(code, 1)
-        self.assertIn("is not an MBOX file", err)
-        with self.assertRaises(SystemExit):
-            self.run_main("--list", os.path.join(self.dir.name, "a.pst"))
+        self.assertIn("is not a PST, OST or MBOX file", err)
+
+
+@unittest.skipIf(os.name == "nt", "readpst is not on Windows")
+class PstTests(unittest.TestCase):
+    """A stand-in readpst; RealPstTests runs the real one."""
+
+    run_main = ReadMailTests.run_main
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.pst = os.path.join(self.dir.name, "old mail.PST")
+        pathlib.Path(self.pst).write_bytes(b"!BDN" + bytes(600))
+        self.log = os.path.join(self.dir.name, "log")
+        self.tool(f"echo run >> '{self.log}'; mkdir -p \"$5/Inbox\"; cp '{self.dir.name}/m' \"$5/Inbox/mbox\"; printf 'Folder \\033[31mInbox\\n'")
+        pathlib.Path(self.dir.name, "m").write_bytes(MBOX)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def tool(self, script):
+        os.makedirs(os.path.join(self.dir.name, "bin"), exist_ok=True)
+        path = os.path.join(self.dir.name, "bin", "readpst")
+        pathlib.Path(path).write_text("#!/bin/sh\n" + script + "\n")
+        os.chmod(path, 0o755)
+
+    def open(self, *args):
+        with mock.patch.dict(os.environ, PATH=os.path.join(self.dir.name, "bin") + ":/usr/bin:/bin"):
+            return self.run_main(*args, self.pst)
+
+    def test_a_pst_is_converted_once_then_searched_and_read_by_number(self):
+        code, out, err = self.open("--search", "budget")
+        self.assertEqual((code, out.count("Offer")), (0, 2))
+        self.assertIn("readpst", err)
+        self.assertNotIn("\x1b", err)
+        self.assertIn("quarterly budget", self.open("--show", "1")[1])
+        self.assertEqual(pathlib.Path(self.log).read_text(), "run\n")
+
+    def test_a_changed_pst_never_reuses_or_deletes_the_old_folder(self):
+        self.open("--list")
+        with open(self.pst, "ab") as f:
+            f.write(b"more")
+        code, _, err = self.open("--list")
+        self.assertEqual(code, 1)
+        self.assertIn("does not belong to this version", err)
+        self.assertTrue(os.path.isfile(os.path.join(self.pst + ".mail", "Inbox", "mbox")))
+
+    def test_a_failed_conversion_leaves_nothing_behind(self):
+        self.tool("mkdir -p \"$5/Inbox\"; exit 1")
+        before = sorted(os.listdir(self.dir.name))
+        code, _, err = self.open("--list")
+        self.assertEqual(code, 1)
+        self.assertIn("could not read", err)
+        self.assertEqual(sorted(os.listdir(self.dir.name)), before)
+
+    def test_no_readpst_or_no_room_is_said_plainly(self):
+        os.remove(os.path.join(self.dir.name, "bin", "readpst"))
+        with mock.patch.object(mod.shutil, "which", return_value=None):
+            self.assertIn("brew install libpst", self.open("--list")[2])
+        with mock.patch.object(mod.shutil, "which", return_value="readpst"), \
+                mock.patch.object(mod.shutil, "disk_usage", return_value=mock.Mock(free=10)):
+            self.assertIn("not enough room", self.open("--list")[2])
+
+
+@unittest.skipUnless(shutil.which("readpst"), "readpst is not installed")
+class RealPstTests(unittest.TestCase):
+    run_main = ReadMailTests.run_main
+
+    def test_the_sample_pst_opens_whole(self):
+        with tempfile.TemporaryDirectory() as d:
+            pst = shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample.pst"), d)
+            before = pathlib.Path(pst).read_bytes()
+            code, _, err = self.run_main("--list", pst)
+            self.assertEqual(code, 0)
+            self.assertIn("473 email(s) in 4 mailbox(es)", err)
+            code, out, _ = self.run_main("--search", "invoice", pst)
+            self.assertIn("nvoice", out)
+            self.assertIn("Subject: ", self.run_main("--show", "473", pst)[1])
+            self.assertEqual(pathlib.Path(pst).read_bytes(), before)
 
 
 if __name__ == "__main__":
