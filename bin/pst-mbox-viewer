@@ -21,7 +21,7 @@ import tarfile
 import tempfile
 import zipfile
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 PST_MAGIC = b"!BDN"
 OUTLOOK_ANSI_LIMIT_GB = 2.0
 OUTLOOK_UNICODE_DEFAULT_GB = 50.0
@@ -126,7 +126,8 @@ def convert_pst(path: str) -> str:
     print(f"Reading {fmt_bytes(stat.st_size)} with readpst. Only the first time; the emails are kept in {clean(folder)}", file=sys.stderr)
     work = tempfile.mkdtemp(prefix=os.path.basename(folder) + ".", dir=parent)
     try:
-        with subprocess.Popen([readpst, "-r", "-t", "e", "-o", work, path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as run:
+        # -D: without it readpst leaves out the whole Deleted Items folder and says nothing.
+        with subprocess.Popen([readpst, "-r", "-t", "e", "-o", work, "-D", path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as run:
             for line in run.stdout:
                 print("  " + clean(line.decode("utf-8", "replace")).strip(), file=sys.stderr)
         if run.returncode:

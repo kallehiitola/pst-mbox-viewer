@@ -215,7 +215,7 @@ class PstTests(unittest.TestCase):
         self.pst = os.path.join(self.dir.name, "old mail.PST")
         pathlib.Path(self.pst).write_bytes(b"!BDN" + bytes(600))
         self.log = os.path.join(self.dir.name, "log")
-        self.tool(f"echo run >> '{self.log}'; mkdir -p \"$5/Inbox\"; cp '{self.dir.name}/m' \"$5/Inbox/mbox\"; printf 'Folder \\033[31mInbox\\n'")
+        self.tool(f"echo \"run $6\" >> '{self.log}'; mkdir -p \"$5/Inbox\"; cp '{self.dir.name}/m' \"$5/Inbox/mbox\"; printf 'Folder \\033[31mInbox\\n'")
         pathlib.Path(self.dir.name, "m").write_bytes(MBOX)
 
     def tearDown(self):
@@ -237,7 +237,7 @@ class PstTests(unittest.TestCase):
         self.assertIn("readpst", err)
         self.assertNotIn("\x1b", err)
         self.assertIn("quarterly budget", self.open("--show", "1")[1])
-        self.assertEqual(pathlib.Path(self.log).read_text(), "run\n")
+        self.assertEqual(pathlib.Path(self.log).read_text(), "run -D\n")
 
     def test_a_changed_pst_never_reuses_or_deletes_the_old_folder(self):
         self.open("--list")

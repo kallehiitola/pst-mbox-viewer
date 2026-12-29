@@ -59,6 +59,8 @@ The largest mailbox inside the `.zip` or `.tgz` is read straight from the archiv
 
 ## Using readpst yourself
 
+**Add `-D` to get the Deleted Items folder.** Without it, readpst (0.6.76) leaves that folder out and says nothing. In our test PST of 200,000 emails that was 6,000 of them. This viewer adds it for you.
+
 **Add `-j 0` if you save every email as its own file.** We ran `readpst -e` (version 0.6.76, Ubuntu 24.04) 100 times on the same PST of 158 emails, and 15 of the runs left an email out. With `readpst -e -j 0`, which turns its parallel work off, none of 100 did. Neither did any of 100 runs of `readpst -r`, which is what this viewer uses. All commands and pitfalls: [convert PST to MBOX with readpst](https://www.evermail.ai/guides/readpst-pst-to-mbox?utm_source=github-pst-mbox-inspect).
 
 ## Import a large MBOX or a PST into Thunderbird
@@ -70,7 +72,7 @@ Want the mail in a mail program instead? Thunderbird takes MBOX files with the f
 | 5.2 GB, 52,739 emails | Imported whole. The old 4 GB limit is gone |
 | Over 50 GB | Skipped. You get an empty folder with the file's name |
 
-For a PST, convert it with `readpst -o out archive.pst`, **without `-r`**. You get `Inbox.mbox`, `Sent Items.mbox` and so on, and the add-on imports the whole folder at once (**Import mbox Files**, **All mbox Files from directory**). With `-r` every file is called `mbox`, and so are the folders in Thunderbird. All the clicks: [import MBOX and PST files into Thunderbird](https://www.evermail.ai/guides/import-mbox-pst-thunderbird?utm_source=github-pst-mbox-inspect).
+For a PST, convert it with `readpst -D -o out archive.pst`, **without `-r`**. You get `Inbox.mbox`, `Sent Items.mbox` and so on, and the add-on imports the whole folder at once (**Import mbox Files**, **All mbox Files from directory**). With `-r` every file is called `mbox`, and so are the folders in Thunderbird. All the clicks: [import MBOX and PST files into Thunderbird](https://www.evermail.ai/guides/import-mbox-pst-thunderbird?utm_source=github-pst-mbox-inspect).
 
 ## Check an Outlook PST or OST file
 
