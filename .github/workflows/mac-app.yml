@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-latest]
+        os: [macos-15, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -20,14 +20,21 @@ jobs:
           spctl -a -vv -t exec /Applications/Evermail.app
           xcrun stapler validate /Applications/Evermail.app
           codesign --verify --strict --deep /Applications/Evermail.app
-      - name: it opens a PST and stays open
+      # The first start of any download waits for a person to click Open, so that question is photographed, not answered.
+      - name: macOS asks its normal first question, not a warning
         run: |
-          open -a /Applications/Evermail.app tests/sample.pst || true
-          sleep 20
+          open -a /Applications/Evermail.app & sleep 15
+          screencapture -x question.png
+          pkill -x CoreServicesUIAgent || true
+      - name: it opens a PST and stays open
+        timeout-minutes: 2
+        run: |
+          xattr -dr com.apple.quarantine /Applications/Evermail.app
+          open -a /Applications/Evermail.app "$PWD/tests/sample.pst" & sleep 20
           screencapture -x window.png
           pgrep -lx Evermail
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: window-${{ matrix.os }}
-          path: window.png
+          path: '*.png'
