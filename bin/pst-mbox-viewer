@@ -14,6 +14,7 @@ import os
 import re
 import shlex
 import shutil
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -21,7 +22,7 @@ import tarfile
 import tempfile
 import zipfile
 
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 PST_MAGIC = b"!BDN"
 OUTLOOK_ANSI_LIMIT_GB = 2.0
 OUTLOOK_UNICODE_DEFAULT_GB = 50.0
@@ -257,28 +258,116 @@ def row(n: int, msg) -> dict:
     return {"number": n, "date": day, "from": header(msg, "From"), "to": header(msg, "To"), "subject": header(msg, "Subject"), "attachments": file_names(msg)}
 
 
-def find_messages(messages, query: str = "", sender: str = "", since: str = "", until: str = ""):
-    """Yield (row, mailbox) for every message with all the words; "quoted words" stay together."""
+def find_messages(messages, query: str = "", sender: str = "", since: str = "", until: str = "", keep=None):
+    """Yield (row, mailbox) for every message with all the words; "quoted words" stay together. `keep` is given every message."""
     words = [w.lower() for w in shlex.split(query)]
     for n, raw, box in messages:
         msg = parse(without_files(raw))
         r = row(n, msg)
+        head = " ".join([r["from"], r["to"], header(msg, "Cc"), r["subject"], *r["attachments"]]).lower()
+        text = None
+        if keep:
+            text = " ".join(body_text(msg).lower().split())
+            keep(r, head, text, len(raw), box)
         if sender.lower() not in r["from"].lower() or (since and r["date"] < since) or (until and (not r["date"] or r["date"] > until)):
             continue
         if words:
-            head = " ".join([r["from"], r["to"], header(msg, "Cc"), r["subject"], *r["attachments"]]).lower()
             missing = [w for w in words if w not in head]
             if missing:
-                text = " ".join(body_text(msg).lower().split())
+                if text is None:
+                    text = " ".join(body_text(msg).lower().split())
                 if any(w not in text for w in missing):
                     continue
         yield r, box
 
 
-def print_matches(args, messages) -> int:
+class Index:
+    """What the first search read, kept in one file beside the mail, so that later searches don't read the mail again."""
+
+    def __init__(self, path: str, boxes: list):
+        self.folder = path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
+        self.file = os.path.join(path, ".search-index") if os.path.isdir(path) else os.path.abspath(path) + ".search-index"
+        self.boxes, self.db, self.part, self.start = boxes, None, None, {}
+        self.made_from = json.dumps([[os.path.relpath(b, self.folder), os.stat(b).st_size, os.stat(b).st_mtime_ns] for b in boxes])
+
+    def ready(self) -> bool:
+        """True if an earlier search left an index and the mail has not changed since."""
+        if os.path.isfile(self.file):
+            self.db = sqlite3.connect(self.file)
+            try:
+                if self.db.execute("SELECT files FROM made_from").fetchone() == (self.made_from,):
+                    return True
+            except sqlite3.Error:
+                pass
+            self.close()
+        return False
+
+    def begin(self) -> bool:
+        try:
+            handle, self.part = tempfile.mkstemp(prefix=os.path.basename(self.file) + ".", dir=self.folder)
+        except OSError:
+            return False  # a folder we may not write to: search without an index
+        os.close(handle)
+        self.db = sqlite3.connect(self.part)
+        self.db.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; CREATE TABLE made_from (files TEXT);"
+                              "CREATE TABLE mail (n INTEGER PRIMARY KEY, box TEXT, start INTEGER, size INTEGER, date TEXT, sender TEXT, row TEXT, head TEXT, text TEXT)")
+        return True
+
+    def keep(self, r: dict, head: str, text: str, size: int, box: str) -> None:
+        if not self.db:
+            return
+        start = self.start.get(box, 0)
+        self.start[box] = start + size
+        try:
+            self.db.execute("INSERT INTO mail VALUES (?,?,?,?,?,?,?,?,?)",
+                            (r["number"], box and os.path.relpath(box, self.folder), start, size, r["date"], r["from"].lower(), json.dumps(r), head, text))
+        except sqlite3.Error as e:  # the disk is full, for example: the search itself goes on
+            print(f"No index kept: {e}", file=sys.stderr)
+            self.close()
+
+    def finish(self) -> None:
+        if self.db:
+            self.db.execute("INSERT INTO made_from VALUES (?)", (self.made_from,))
+            self.db.commit()
+            self.db.close()
+            os.replace(self.part, self.file)
+            self.db = self.part = None
+            print(f"The next search takes seconds: the text of the emails is kept in {clean(self.file)}. Delete that file when you are done.", file=sys.stderr)
+
+    def close(self) -> None:
+        if self.db:
+            self.db.close()
+        if self.part:
+            os.remove(self.part)
+        self.db = self.part = None
+
+    def find(self, query: str, sender: str, since: str, until: str):
+        """The same answer as find_messages, read from the index."""
+        where, values = ["1"], []
+        for w in shlex.split(query):
+            where.append("(instr(head, ?) OR instr(text, ?))")
+            values += [w.lower()] * 2
+        for clause, value in (("instr(sender, ?)", sender.lower()), ("date >= ?", since), ("date <> '' AND date <= ?", until)):
+            if value:
+                where.append(clause)
+                values.append(value)
+        for r, box in self.db.execute(f"SELECT row, box FROM mail WHERE {' AND '.join(where)} ORDER BY n", values):
+            yield json.loads(r), box and os.path.join(self.folder, box)
+
+    def messages(self, path: str, numbers):
+        """The wanted messages, read straight from their place in the mailbox."""
+        for n in sorted(numbers):
+            found = self.db.execute("SELECT box, start, size FROM mail WHERE n = ?", (n,)).fetchone()
+            if found:
+                with open(os.path.join(self.folder, found[0]) if found[0] else path, "rb") as f:
+                    f.seek(found[1])
+                    yield n, f.read(found[2]), found[0]
+
+
+def print_matches(args, matches) -> int:
     """Print the emails asked for. In a folder of mailboxes, name the file each one is in."""
     count, last = 0, ""
-    for r, box in find_messages(messages, args.search or "", args.sender, args.since, args.until):
+    for r, box in matches:
         count += 1
         if box:
             r["mailbox"] = box
@@ -342,21 +431,42 @@ def messages_of(boxes: list):
                 yield n, raw, path
 
 
+@contextlib.contextmanager
+def mail_in(path: str, boxes: list):
+    """The numbered emails of one mailbox or Takeout archive, or of all the mailboxes in a folder."""
+    if os.path.isdir(path):
+        yield messages_of(boxes)
+    else:
+        with open_mailbox(path) as (f, name):
+            print(f"Mailbox: {clean(name)}", file=sys.stderr)
+            yield ((n, raw, "") for n, raw in enumerate(iter_messages(f), 1))
+
+
 def read_mail(args) -> int:
     path = args.files[0]
     if is_pst(path):
         path = convert_pst(path)
-    work = open_wanted if args.show or args.save else print_matches
-    if os.path.isdir(path):
-        boxes = mailboxes(path)
-        result, where = work(args, messages_of(boxes)), f" in {len(boxes)} mailbox(es)"
-    else:
-        with open_mailbox(path) as (f, name):
-            print(f"Mailbox: {clean(name)}", file=sys.stderr)
-            result, where = work(args, ((n, raw, "") for n, raw in enumerate(iter_messages(f), 1))), ""
-    if work is open_wanted:
-        return result
-    print(f"{result} email(s){where}", file=sys.stderr)
+    boxes = mailboxes(path) if os.path.isdir(path) else [path]
+    wanted = [*(args.show or []), *(args.save or [])]
+    asked = (args.search or "", args.sender, args.since, args.until)
+    index = Index(path, boxes)
+    try:
+        ready = not args.no_index and index.ready()
+        if wanted:
+            if ready and not path.lower().endswith((".zip", ".tgz", ".tar.gz")):  # an archive can't be read from the middle
+                return open_wanted(args, index.messages(path, wanted))
+            with mail_in(path, boxes) as messages:
+                return open_wanted(args, messages)
+        if ready:
+            count = print_matches(args, index.find(*asked))
+        else:
+            with mail_in(path, boxes) as messages:
+                keep = index.keep if args.search and not args.no_index and index.begin() else None
+                count = print_matches(args, find_messages(messages, *asked, keep=keep))
+            index.finish()
+    finally:
+        index.close()  # also after Ctrl+C: never leave half an index behind
+    print(f"{count} email(s)" + (f" in {len(boxes)} mailbox(es)" if os.path.isdir(path) else ""), file=sys.stderr)
     return 0
 
 
@@ -529,6 +639,7 @@ def main(argv=None) -> int:
     mail.add_argument("--show", metavar="N", type=int, action="append", help="Read email number N")
     mail.add_argument("--save", metavar="N", type=int, action="append", help="Save email number N with its attachments as message-N.eml")
     mail.add_argument("--out", metavar="DIR", default=".", help="Folder for --save (default: this one)")
+    mail.add_argument("--no-index", action="store_true", help="Don't use or keep the file that makes later searches quick")
     ap.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     ap.add_argument("--max-messages", type=int, default=0, help="Stop scanning MBOX after N messages (0 = full scan)")
     ap.add_argument("--version", action="version", version=f"pst-mbox-viewer {VERSION}")
@@ -539,7 +650,7 @@ def main(argv=None) -> int:
             ap.error("open one mailbox at a time")
         try:
             return read_mail(args)
-        except (OSError, ValueError, zipfile.BadZipFile, tarfile.TarError) as e:
+        except (OSError, ValueError, sqlite3.Error, zipfile.BadZipFile, tarfile.TarError) as e:
             print(f"pst-mbox-viewer: {e}", file=sys.stderr)
             return 1
 

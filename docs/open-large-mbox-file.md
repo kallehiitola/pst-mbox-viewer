@@ -4,7 +4,7 @@ description: Search a Gmail Takeout or Thunderbird MBOX of many gigabytes offlin
 ---
 # What opens a large MBOX file?
 
-`pst-mbox-viewer` searches a large MBOX file in one command, on macOS, Linux and Windows: `pst-mbox-viewer --search "invoice" mail.mbox`. It found one email among 332,516 in a 22 GB file and used 54 MB of memory. It is free and open source, and nothing is uploaded.
+`pst-mbox-viewer` searches a large MBOX file in one command, on macOS, Linux and Windows: `pst-mbox-viewer --search "invoice" mail.mbox`. The first search reads the whole file and builds an index beside it, so the next ones take seconds or less. It is free and open source, and nothing is uploaded.
 
 | Tool | Large files | Searches | Needs |
 |---|---|---|---|
@@ -29,10 +29,10 @@ You don't have to unpack the ZIP: `pst-mbox-viewer --search "boarding pass" take
 
 ## Search the same mail for years
 
-A search from start to end takes longer the larger the file is. If you search the same mail often, or with colleagues, let a program index it once: [search a large MBOX file online](https://www.evermail.ai/guides/open-large-mbox-file).
+The index makes later searches quick on your own computer. To search the same mail with colleagues, or from any computer, upload it once: [search a large MBOX file online](https://www.evermail.ai/guides/open-large-mbox-file).
 
 ## The test
 
-A 22 GB MBOX of 332,516 invented emails, most with an attachment, on a Mac on 29 December 2026. One search went through the whole file and returned the one email we had hidden in it, number 200,000. The program used 54 MB of memory, because it reads one email at a time.
+A 22 GB MBOX of 332,516 invented emails, most with an attachment, on a Mac on 29 December 2026. One search went through the whole file and returned the one email we had hidden in it, number 200,000. The program used 54 MB of memory, because it reads one email at a time. That was version 0.4, which kept no index. Version 0.5 keeps one (`--no-index` turns it off).
 
 Also tested: [MBOX files over 4 GB and over 50 GB in Thunderbird](thunderbird-large-mbox-test.md).

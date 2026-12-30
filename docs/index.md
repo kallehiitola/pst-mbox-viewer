@@ -11,7 +11,7 @@ brew install kallehiitola/evermail/pst-mbox-viewer
 pst-mbox-viewer --search "invoice acme" archive.pst
 ```
 
-It searches senders, recipients, subjects, the text of every email and the names of attachments. In our test it found one email among 332,516 in a 22 GB mailbox and used 54 MB of memory.
+It searches senders, recipients, subjects, the text of every email and the names of attachments. The first search builds an index: on a PST with 200,000 emails it took 137 seconds, and every search after it less than one second.
 
 ## Which page do you need?
 

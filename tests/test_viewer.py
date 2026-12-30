@@ -198,6 +198,50 @@ class ReadMailTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_main(out_dir)
 
+    def test_the_index_gives_the_same_answers_as_reading_the_mail(self):
+        out_dir = os.path.join(self.dir.name, "out")
+        for name in ("Inbox", "Sent Items"):
+            os.makedirs(os.path.join(out_dir, name))
+            pathlib.Path(out_dir, name, "mbox").write_bytes(MBOX)
+        z = os.path.join(self.dir.name, "takeout.zip")
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as a:
+            a.writestr("Takeout/Mail/All mail.mbox", MBOX)
+        asked = [["--search", q] for q in ("budget", '"quarterly budget"', '"budget quarterly"', "p\u00e4ivi offer", "OFFER", "invoice.pdf", "budget & plan", "100%", "e")]
+        asked += [["--from", "ACME"], ["--from", "acme", "--since", "2024-02-01"], ["--until", "2024-01-31"], ["--list"], ["--show", "3"], ["--show", "2"], ["--show", "99"]]
+        for path, index in ((self.path, self.path + ".search-index"), (out_dir, os.path.join(out_dir, ".search-index")), (z, z + ".search-index")):
+            plain = [self.run_main(*a, "--no-index", path)[:2] for a in asked]
+            self.assertFalse(os.path.exists(index))
+            first = self.run_main(*asked[0], path)
+            self.assertEqual(first[:2], plain[0])
+            self.assertIn("next search takes seconds", first[2])
+            self.assertTrue(os.path.isfile(index))
+            with mock.patch.object(mod, "find_messages", side_effect=AssertionError("read the mail again")):
+                self.assertEqual([self.run_main(*a, path)[:2] for a in asked], plain, path)
+        self.assertEqual([n for n in os.listdir(self.dir.name) if ".search-index." in n], [])
+
+    def test_the_index_is_left_when_the_mail_changes_or_the_search_stops(self):
+        self.run_main("--search", "soup", self.path)
+        with open(self.path, "ab") as f:
+            f.write(b"\nFrom x@y Thu Mar 07 09:00:00 2024\nSubject: More soup\n\nyes\n")
+        self.assertIn("2 email(s)", self.run_main("--search", "soup", self.path)[2])
+        self.assertIn("2 email(s)", self.run_main("--search", "soup", self.path)[2])
+        os.remove(self.path + ".search-index")
+        with mock.patch.object(mod, "print_matches", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.run_main("--search", "soup", self.path)
+        self.assertEqual(os.listdir(self.dir.name), ["mail.mbox"])
+        pathlib.Path(self.path + ".search-index").write_text("not an index")
+        self.assertIn("2 email(s)", self.run_main("--search", "soup", self.path)[2])
+
+    def test_a_folder_we_may_not_write_to_and_a_full_disk_are_still_searched(self):
+        with mock.patch.object(mod.tempfile, "mkstemp", side_effect=PermissionError):
+            self.assertIn("1 email(s)", self.run_main("--search", "soup", self.path)[2])
+        with mock.patch.object(mod.sqlite3, "connect", side_effect=lambda f, real=mod.sqlite3.connect: mock.Mock(wraps=real(f), execute=mock.Mock(side_effect=mod.sqlite3.OperationalError("disk is full")))):
+            code, _, err = self.run_main("--search", "soup", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("No index kept: disk is full", err)
+        self.assertIn("1 email(s)", err)
+        self.assertEqual(os.listdir(self.dir.name), ["mail.mbox"])
+
     def test_other_files_get_a_plain_refusal(self):
         code, _, err = self.run_main("--list", SCRIPT)
         self.assertEqual(code, 1)
