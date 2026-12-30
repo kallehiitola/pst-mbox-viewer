@@ -8,7 +8,9 @@ Install [Evermail Viewer](https://www.evermail.ai/download), a free app that ope
 
 ## 1. Install a viewer that works offline
 
-Open the [viewer page](https://www.evermail.ai/download) in Safari, press Get Evermail Viewer, then choose **File, Add to Dock** (macOS Sonoma 14 or later). In Chrome or Edge press **Install on this computer**; after that a PST also opens from Finder with **Open With**. Start it once with internet. From then on it opens without.
+[Download Evermail for Mac](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/mac-1.0/Evermail-PST-MBOX-Viewer.dmg) (macOS 13 or later), open the file and drag Evermail to Applications. After that a double-click opens a PST. The app is signed and notarised by Apple, and it also saves and prints an email. With Homebrew: `brew install --cask kallehiitola/evermail/evermail-viewer`.
+
+Prefer not to download anything? Open the [viewer page](https://www.evermail.ai/download) in Safari, press Get Evermail Viewer, then choose **File, Add to Dock** (macOS Sonoma 14 or later). In Chrome or Edge press **Install on this computer**; after that a PST also opens from Finder with **Open With**. Start it once with internet. From then on it opens without.
 
 ## 2. Search it in Terminal
 
