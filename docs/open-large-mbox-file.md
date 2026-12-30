@@ -9,6 +9,7 @@ description: Search a Gmail Takeout or Thunderbird MBOX of many gigabytes offlin
 | Tool | Large files | Searches | Needs |
 |---|---|---|---|
 | pst-mbox-viewer (this one) | No limit of its own | Sender, recipients, subject, text, attachment names | A terminal |
+| [Evermail Viewer](https://www.evermail.ai/download), a free app | Opens files of many gigabytes | Sender, recipients, subject | One click to install on Mac, Windows or Linux. Works offline |
 | [Free MBOX viewer in the browser](https://www.evermail.ai/formats/mbox) | Opens files of many gigabytes | Sender, recipients, subject | Only a browser. The file is not uploaded |
 | Thunderbird with ImportExportTools NG | Up to 50 GB for one file | Everything, after it has indexed the mail | Free disk space as large as the file |
 | Apple Mail, File, Import Mailboxes | Makes its own copy | Everything, after the import | A Mac |

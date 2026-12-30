@@ -34,6 +34,7 @@ The first search unpacks the PST once, into a folder beside it, and builds an in
 | Way | Searches | Uploads the file | Fits |
 |---|---|---|---|
 | This program | Sender, subject, text, attachment names, from an index | No | Finding emails yourself, offline, again and again |
+| [Evermail Viewer](https://www.evermail.ai/download), a free app for Mac, Windows and Linux | Sender, recipients, subject | No | Opening the PST in a window, also without internet |
 | [Free PST viewer in the browser](https://www.evermail.ai/formats/pst) | Sender, recipients, subject | No | Reading folders and finding an email right away |
 | [Evermail](https://www.evermail.ai/guides/open-large-pst-file) | Everything in the emails, indexed for quick searches | Yes, to servers in the EU | Searching again and again, or with colleagues |
 | readpst, then Thunderbird or Apple Mail | Everything, in the mail program | No | Moving the mail into a mail program |

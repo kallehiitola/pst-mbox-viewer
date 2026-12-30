@@ -24,10 +24,11 @@ It searches senders, recipients, subjects, the text of every email and the names
 | Does Thunderbird still have a 4 GB limit? | [MBOX files over 4 GB and over 50 GB in Thunderbird](thunderbird-large-mbox-test.md) |
 | How do we keep a former employee's PST searchable? | [Keep a former employee's PST searchable](former-employee-pst-searchable.md) |
 | All tested limits on two pages? | [Very large PST, OST and MBOX files: tested limits (PDF)](large-pst-ost-mbox-files-tested-limits-2026.pdf) |
+| Outlook can't open my PST. Is my mail gone? | [What comes back from a damaged PST, tested](damaged-pst-recovery-test.md) |
 | How big can a PST or OST file be? | [Outlook PST and OST size limits](outlook-pst-ost-limits-and-orphaned-ost.md) |
 
 ## No terminal?
 
-The same maker has a [free PST viewer that runs in the browser](https://www.evermail.ai/formats/pst) and a [free MBOX viewer](https://www.evermail.ai/formats/mbox). They open the file on your computer, search it by sender, recipient or subject, and upload nothing.
+Install [Evermail Viewer](https://www.evermail.ai/download), a free app from the same maker for Mac, Windows and Linux. It opens PST, OST and MBOX files in a window of its own, works without internet, searches by sender, recipient or subject, and uploads nothing. The same viewer also runs on a web page with nothing to install: [PST](https://www.evermail.ai/formats/pst), [MBOX](https://www.evermail.ai/formats/mbox).
 
 Source code, tests and downloads: [github.com/kallehiitola/pst-mbox-viewer](https://github.com/kallehiitola/pst-mbox-viewer). Made by [Evermail](https://www.evermail.ai/), an email archive search service from Finland. The emails in our tests are invented.
