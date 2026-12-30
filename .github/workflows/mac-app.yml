@@ -1,0 +1,33 @@
+name: mac app
+# Started by hand after a release of the Mac app: a stranger's Mac downloads it, macOS judges it, and it opens a PST.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  clean-mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --cask kallehiitola/evermail/evermail-viewer
+      - name: macOS accepts the app as a stranger's download
+        run: |
+          xattr -p com.apple.quarantine /Applications/Evermail.app
+          spctl -a -vv -t exec /Applications/Evermail.app
+          xcrun stapler validate /Applications/Evermail.app
+          codesign --verify --strict --deep /Applications/Evermail.app
+      - name: it opens a PST and stays open
+        run: |
+          open -a /Applications/Evermail.app tests/sample.pst || true
+          sleep 20
+          screencapture -x window.png
+          pgrep -lx Evermail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-${{ matrix.os }}
+          path: window.png
