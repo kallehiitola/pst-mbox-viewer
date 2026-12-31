@@ -1,0 +1,39 @@
+--- a/src/readpst.c
++++ b/src/readpst.c
+@@ -8,6 +8,8 @@
+ #include "define.h"
+ #include "lzfu.h"
+ #include "msg.h"
++#include <ctype.h>
++#include <fcntl.h>
+ 
+ #define OUTPUT_TEMPLATE "%s.%s"
+ #define OUTPUT_KMAIL_DIR_TEMPLATE ".%s.directory"
+@@ -415,6 +417,7 @@
+     int c,x;
+     char *temp = NULL;               //temporary char pointer
+     prog_name = argv[0];
++    _set_fmode(_O_BINARY);  // write the same bytes as on Linux
+ 
+     if (regcomp(&meta_charset_pattern, "<meta[^>]*content=\"[^>]*charset=([^>\";]*)[\";]", REG_ICASE | REG_EXTENDED)) {
+         printf("cannot compile regex pattern to find content charset in html bodies\n");
+@@ -1019,10 +1022,16 @@
+         DEBUG_RET();
+         return;
+     }
+-    while ((t = strpbrk(t, "/\\:"))) {
+-        // while there are characters in the second string that we don't want
+-        *t = '_'; //replace them with an underscore
++    // Windows refuses these characters, a dot or space at the end, and its device names
++    for (; *t; t++) {
++        if ((unsigned char)*t < 32 || strchr("/\\:*?\"<>|", *t)) *t = '_';
+     }
++    if (t > fname && (t[-1] == '.' || t[-1] == ' ')) t[-1] = '_';
++    static const char *devices[] = {"con", "prn", "aux", "nul", "com", "lpt"};
++    size_t n = strcspn(fname, "."), i;
++    for (i = 0; i < 6; i++) {
++        if (!strncasecmp(fname, devices[i], 3) && (n == 3 || (i > 3 && n == 4 && isdigit((unsigned char)fname[3])))) *fname = '_';
++    }
+     DEBUG_RET();
+ }
+ 

@@ -1,0 +1,44 @@
+name: windows
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  zip:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            git zip unzip dos2unix autoconf-archive
+            mingw-w64-ucrt-x86_64-autotools mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libgsf
+            mingw-w64-ucrt-x86_64-libiconv mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-libsystre
+      - shell: msys2 {0}
+        run: windows/build.sh
+      # As a person gets it: unpacked, in a folder with spaces and letters outside English, on a PATH without MSYS2.
+      - name: Try the download
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\Päivä & co"
+          Expand-Archive dist\pst-mbox-viewer-windows-x64.zip $dir
+          $app = "$dir\pst-mbox-viewer"
+          Copy-Item tests\sample.pst "$dir\old mail.pst"
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          & "$app\readpst\readpst.exe" -V
+          $found = & "$app\pst-mbox-viewer.cmd" --search invoice "$dir\old mail.pst"
+          $found | Select-Object -First 5
+          if (@($found | Where-Object { $_ -match '^ +\d+  20' }).Count -eq 0) { throw "nothing found" }
+          & "$app\pst-mbox-viewer.cmd" --show 473 "$dir\old mail.pst" | Select-Object -First 5
+          "invoice`n473`n" | & "$app\Search a mail file.cmd" "$dir\old mail.pst" | Select-Object -Last 20
+      - name: All tests with this readpst
+        shell: pwsh
+        run: |
+          $env:PATH = "$pwd\build\pst-mbox-viewer\readpst;$env:PATH"
+          python -X utf8 tests\test_viewer.py -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+          retention-days: 7

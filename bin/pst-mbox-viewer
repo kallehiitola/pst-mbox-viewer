@@ -22,7 +22,7 @@ import tarfile
 import tempfile
 import zipfile
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 PST_MAGIC = b"!BDN"
 OUTLOOK_ANSI_LIMIT_GB = 2.0
 OUTLOOK_UNICODE_DEFAULT_GB = 50.0
@@ -31,6 +31,7 @@ BLOCK = 4 * 1024 * 1024
 SEPARATOR = re.compile(rb"From .*\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b.*\d\d:\d\d")
 # One MIME part: its boundary line, its headers, and a base64 body.
 BASE64_PART = re.compile(rb"(\n--[^\n]+\n(?:[^\r\n]+\r?\n)+\r?\n)([A-Za-z0-9+/=\r\n]+)")
+READ_ERRORS = (OSError, ValueError, sqlite3.Error, zipfile.BadZipFile, tarfile.TarError)
 PART_KIND = re.compile(rb"(?im)^content-type:[ \t]*([a-z]+)")
 
 
@@ -115,11 +116,13 @@ def convert_pst(path: str) -> str:
                 if f.read() == made_from:
                     return folder
         raise ValueError(f"{folder} does not belong to this version of the file. Rename or delete it, then run this again")
-    readpst = shutil.which("readpst")
+    beside = os.path.join(os.path.dirname(os.path.realpath(__file__)), "readpst")  # the Windows download brings its own
+    readpst = shutil.which("readpst", path=beside) or shutil.which("readpst")
     if not readpst:
         raise ValueError(
             "a PST or OST needs the free program readpst. macOS: brew install libpst. Ubuntu, Debian and WSL: sudo apt install pst-utils. "
-            "On Windows, or without installing anything, open it in your browser with no upload: https://www.evermail.ai/formats/pst")
+            "Windows: the download at https://github.com/kallehiitola/pst-mbox-viewer/releases/latest has it inside. "
+            "Without installing anything, open the file in your browser with no upload: https://www.evermail.ai/formats/pst")
     parent = os.path.dirname(path)
     need = stat.st_size * 3 // 2  # attachments grow by a third when written as mail
     if shutil.disk_usage(parent).free < need:
@@ -258,9 +261,14 @@ def row(n: int, msg) -> dict:
     return {"number": n, "date": day, "from": header(msg, "From"), "to": header(msg, "To"), "subject": header(msg, "Subject"), "attachments": file_names(msg)}
 
 
+def words_of(query: str) -> list:
+    """The words to find; "quoted words" stay together. An apostrophe, as in Anna's, is part of its word."""
+    return [(phrase or word).lower() for phrase, word in re.findall(r'"([^"]+)"|([^\s"]+)', query)]
+
+
 def find_messages(messages, query: str = "", sender: str = "", since: str = "", until: str = "", keep=None):
     """Yield (row, mailbox) for every message with all the words; "quoted words" stay together. `keep` is given every message."""
-    words = [w.lower() for w in shlex.split(query)]
+    words = words_of(query)
     for n, raw, box in messages:
         msg = parse(without_files(raw))
         r = row(n, msg)
@@ -344,9 +352,9 @@ class Index:
     def find(self, query: str, sender: str, since: str, until: str):
         """The same answer as find_messages, read from the index."""
         where, values = ["1"], []
-        for w in shlex.split(query):
+        for w in words_of(query):
             where.append("(instr(head, ?) OR instr(text, ?))")
-            values += [w.lower()] * 2
+            values += [w] * 2
         for clause, value in (("instr(sender, ?)", sender.lower()), ("date >= ?", since), ("date <> '' AND date <= ?", until)):
             if value:
                 where.append(clause)
@@ -468,6 +476,24 @@ def read_mail(args) -> int:
         index.close()  # also after Ctrl+C: never leave half an index behind
     print(f"{count} email(s)" + (f" in {len(boxes)} mailbox(es)" if os.path.isdir(path) else ""), file=sys.stderr)
     return 0
+
+
+def ask(args) -> int:
+    """Search again and again in one window, without typing commands."""
+    path = args.files[0] or input("Drag a PST, OST, MBOX or Google Takeout ZIP file into this window and press Enter: ")
+    args.files = [path.strip().strip('"')]
+    while True:
+        try:
+            words = input("\nWords to find, or the number of an email to read. Enter alone closes: ").strip()
+        except EOFError:
+            words = ""
+        if not words:
+            return 0
+        args.search, args.show = (None, [int(words)]) if words.isdecimal() else (words, None)
+        try:
+            read_mail(args)
+        except READ_ERRORS as e:
+            print(f"{e}", file=sys.stderr)
 
 
 def inspect_mbox(path: str, size: int, max_messages: int = 0) -> dict:
@@ -640,17 +666,20 @@ def main(argv=None) -> int:
     mail.add_argument("--save", metavar="N", type=int, action="append", help="Save email number N with its attachments as message-N.eml")
     mail.add_argument("--out", metavar="DIR", default=".", help="Folder for --save (default: this one)")
     mail.add_argument("--no-index", action="store_true", help="Don't use or keep the file that makes later searches quick")
+    mail.add_argument("--ask", action="store_true", help="Ask what to find, show it, and ask again")
     ap.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     ap.add_argument("--max-messages", type=int, default=0, help="Stop scanning MBOX after N messages (0 = full scan)")
     ap.add_argument("--version", action="version", version=f"pst-mbox-viewer {VERSION}")
     args = ap.parse_args(argv)
 
+    if args.ask:
+        return ask(args)
     if args.list or args.search or args.sender or args.since or args.until or args.show or args.save:
         if len(args.files) != 1:
             ap.error("open one mailbox at a time")
         try:
             return read_mail(args)
-        except (OSError, ValueError, sqlite3.Error, zipfile.BadZipFile, tarfile.TarError) as e:
+        except READ_ERRORS as e:
             print(f"pst-mbox-viewer: {e}", file=sys.stderr)
             return 1
 

@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.patch text eol=lf
+bin/* text eol=lf
+*.cmd text eol=crlf
+*.pst binary
+*.pdf binary

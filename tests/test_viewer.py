@@ -8,6 +8,7 @@ import os
 import pathlib
 import shutil
 import struct
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -248,7 +249,21 @@ class ReadMailTests(unittest.TestCase):
         self.assertIn("is not a PST, OST or MBOX file", err)
 
 
-@unittest.skipIf(os.name == "nt", "readpst is not on Windows")
+    def test_words_keep_apostrophes_and_quoted_phrases(self):
+        self.assertEqual(mod.words_of('Anna\'s "Quarterly Budget" 2019'), ["anna's", "quarterly budget", "2019"])
+
+    def test_asking_searches_reads_and_goes_on_after_a_mistake(self):
+        answers = iter(['"quarterly budget"', "1", "999", ""])
+        with mock.patch("builtins.input", lambda _: next(answers)):
+            code, out, err = self.run_main("--ask", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("Offer", out)
+        self.assertIn("Subject: ", out)
+        self.assertIn("No email with this number: 999", err)
+        self.assertIsNone(next(answers, None))
+
+
+@unittest.skipIf(os.name == "nt", "the stand-in readpst is a shell script")
 class PstTests(unittest.TestCase):
     """A stand-in readpst; RealPstTests runs the real one."""
 
@@ -309,13 +324,58 @@ class PstTests(unittest.TestCase):
             self.assertIn("not enough room", self.open("--list")[2])
 
 
+SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample.pst")
+
+
+def move_mail(data: bytes, by: int):
+    """The header and the rest of a Unicode PST whose every page and block starts `by` bytes further into the file."""
+    body = bytearray(data)
+
+    def shift(at):
+        old = struct.unpack_from("<Q", body, at)[0]
+        struct.pack_into("<Q", body, at, old + by)
+        return old
+
+    def tree(page):
+        entries, size, level, kind = body[page + 488], body[page + 490], body[page + 491], body[page + 496]
+        for at in range(page, page + entries * size, size):
+            if level:
+                tree(shift(at + 16))
+            elif kind == 0x80:  # the list of blocks
+                shift(at + 8)
+
+    tree(shift(224))
+    tree(shift(240))
+    return bytes(body[:564]), bytes(body)
+
+
 @unittest.skipUnless(shutil.which("readpst"), "readpst is not installed")
 class RealPstTests(unittest.TestCase):
     run_main = ReadMailTests.run_main
 
+    def test_mail_past_the_first_4_gb_is_found(self):
+        head, body = move_mail(pathlib.Path(SAMPLE).read_bytes(), 5 * 1024 ** 3)
+        with tempfile.TemporaryDirectory() as d:
+            pst = os.path.join(d, "big.pst")
+            with open(pst, "wb") as f:
+                if os.name == "nt":
+                    subprocess.run(["fsutil", "sparse", "setflag", pst], check=True)
+                f.write(head)
+                f.seek(5 * 1024 ** 3)
+                f.write(body)
+            self.assertIn("473 email(s) in 4 mailbox(es)", self.run_main("--list", pst)[2])
+
+    def test_a_folder_name_windows_refuses_loses_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            pst = os.path.join(d, "P\u00e4iv\u00e4 & co.pst")
+            pathlib.Path(pst).write_bytes(pathlib.Path(SAMPLE).read_bytes().replace("Inbox".encode("utf-16-le"), "In?\u00f6x".encode("utf-16-le")))
+            code, out, err = self.run_main("--list", pst)
+            self.assertIn("473 email(s) in 4 mailbox(es)", err)
+            self.assertIn("In_\u00f6x" if os.name == "nt" else "In?\u00f6x", out)
+
     def test_the_sample_pst_opens_whole(self):
         with tempfile.TemporaryDirectory() as d:
-            pst = shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample.pst"), d)
+            pst = shutil.copy(SAMPLE, d)
             before = pathlib.Path(pst).read_bytes()
             code, _, err = self.run_main("--list", pst)
             self.assertEqual(code, 0)
