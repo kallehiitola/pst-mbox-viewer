@@ -4,9 +4,11 @@ description: Search every email in a very large PST offline with one free comman
 ---
 # How to open and search a 20 GB PST file without Outlook
 
-Run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. It searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
+On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag the PST onto it. On a Mac, run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. Either way it searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
 
 ## Search it offline
+
+**Windows 10 and 11:** unpack [the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), drag the PST onto **Search a mail file** and type the words to find. Details: [search a PST on Windows](search-pst-on-windows.md).
 
 ```sh
 # macOS
@@ -44,4 +46,4 @@ The first search unpacks the PST once, into a folder beside it, and builds an in
 1. **readpst leaves out Deleted Items** and doesn't say so, unless you add `-D`. [Our test](readpst-deleted-items-missing.md) lost 6,000 of 200,000 emails that way. This program adds it for you.
 2. **Work on a copy if the PST is still in use.** Outlook locks a file it has open.
 
-More: [open a PST on a Mac](open-pst-on-mac.md), [size limits of PST and OST files](outlook-pst-ost-limits-and-orphaned-ost.md).
+More: [search a PST on Windows](search-pst-on-windows.md), [open a PST on a Mac](open-pst-on-mac.md), [size limits of PST and OST files](outlook-pst-ost-limits-and-orphaned-ost.md).

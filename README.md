@@ -2,13 +2,15 @@
 
 **Open, search and read Outlook PST and OST files, multi-gigabyte MBOX files and Google Takeout ZIPs on your own computer. No Outlook, nothing uploaded, and your file is never changed.**
 
-Questions answered one by one: [20 GB PST without Outlook](https://kallehiitola.github.io/pst-mbox-viewer/search-large-pst-without-outlook), [large MBOX file](https://kallehiitola.github.io/pst-mbox-viewer/open-large-mbox-file), [PST on a Mac](https://kallehiitola.github.io/pst-mbox-viewer/open-pst-on-mac), [emails missing after readpst](https://kallehiitola.github.io/pst-mbox-viewer/readpst-deleted-items-missing), [Thunderbird and 50 GB files](https://kallehiitola.github.io/pst-mbox-viewer/thunderbird-large-mbox-test), [what comes back from a damaged PST](https://kallehiitola.github.io/pst-mbox-viewer/damaged-pst-recovery-test).
+Questions answered one by one: [20 GB PST without Outlook](https://kallehiitola.github.io/pst-mbox-viewer/search-large-pst-without-outlook), [PST on Windows, offline](https://kallehiitola.github.io/pst-mbox-viewer/search-pst-on-windows), [large MBOX file](https://kallehiitola.github.io/pst-mbox-viewer/open-large-mbox-file), [PST on a Mac](https://kallehiitola.github.io/pst-mbox-viewer/open-pst-on-mac), [emails missing after readpst](https://kallehiitola.github.io/pst-mbox-viewer/readpst-deleted-items-missing), [Thunderbird and 50 GB files](https://kallehiitola.github.io/pst-mbox-viewer/thunderbird-large-mbox-test), [what comes back from a damaged PST](https://kallehiitola.github.io/pst-mbox-viewer/damaged-pst-recovery-test).
 
 macOS, Linux and Windows. One Python file, MIT licence. Made by [Evermail](https://www.evermail.ai/?utm_source=github-pst-mbox-inspect), the email archive search service from Finland.
 
 ## Open and search a PST file without Outlook
 
-On a Mac, with [Homebrew](https://brew.sh):
+**On Windows 10 or 11:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag your PST onto **Search a mail file**. Type the words to find, then an email's number to read it. Everything is inside: no Outlook, no Python, no installation. In a terminal it is `pst-mbox-viewer.cmd`, with the same options as below.
+
+**On a Mac,** with [Homebrew](https://brew.sh):
 
 ```sh
 brew install kallehiitola/evermail/pst-mbox-viewer
@@ -21,13 +23,13 @@ pst-mbox-viewer --show 5017 archive.pst
 pst-mbox-viewer --save 5017 --out ~/Desktop archive.pst
 ```
 
-The first command reads the whole PST once, with the free program [readpst](https://www.five-ten-sg.com/libpst/), which Homebrew installs along with this viewer. It keeps the emails in a folder beside the PST, `archive.pst.mail`, with one MBOX file for each Outlook folder. Have free disk space of one and a half times the PST, and delete the folder when you are done.
+The first command reads the whole PST once, with the free program [readpst](https://www.five-ten-sg.com/libpst/), which Homebrew installs along with this viewer and the Windows ZIP has inside. It keeps the emails in a folder beside the PST, `archive.pst.mail`, with one MBOX file for each Outlook folder. Have free disk space of one and a half times the PST, and delete the folder when you are done.
 
 **The next search takes a second.** The first search also keeps an index of the text. On a 2.4 GB PST with 200,000 emails the first search took 137 seconds, and every later one less than one second. `--show` and `--list` use it too.
 
 OST files open the same way, without Exchange and without the account they came from.
 
-**Ubuntu, Debian and Windows (WSL):** `sudo apt install pst-utils`, then get the viewer as shown under [Install](#install).
+**Ubuntu and Debian:** `sudo apt install pst-utils`, then get the viewer as shown under [Install](#install).
 
 **Don't want to use a terminal?** Install [Evermail Viewer](https://www.evermail.ai/download?utm_source=github-pst-mbox-inspect), a free app for Mac, Windows and Linux. On a Mac you can also [download it as a .dmg](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/mac-1.0/Evermail-PST-MBOX-Viewer.dmg) or run `brew install --cask kallehiitola/evermail/evermail-viewer`. It opens PST, OST and MBOX files in a window of its own, works without internet, searches by sender, recipient or subject, and uploads nothing. No Outlook, no account. Or read one file on the [PST viewer page](https://www.evermail.ai/formats/pst?utm_source=github-pst-mbox-inspect) with nothing to install. On Windows, the free [Evermail app from the Microsoft Store](https://apps.microsoft.com/detail/9NC4V0FKP7F5) opens the same files from File Explorer: right-click the PST, choose Open with, then Evermail.
 
@@ -65,6 +67,8 @@ The largest mailbox inside the `.zip` or `.tgz` is read straight from the archiv
 
 ## Using readpst yourself
 
+**Looking for `readpst.exe`?** The [Windows ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip) has one in its `readpst` folder, built from the source in public. It has [one repair](windows/readpst.patch): Outlook allows folder names with characters that Windows refuses, such as `?`, and the unchanged program stops at the first one.
+
 **Add `-D` to get the Deleted Items folder.** Without it, readpst (0.6.76) leaves that folder out and says nothing. In our test PST of 200,000 emails that was 6,000 of them. This viewer adds it for you.
 
 **Add `-j 0` if you save every email as its own file.** We ran `readpst -e` (version 0.6.76, Ubuntu 24.04) 100 times on the same PST of 158 emails, and 15 of the runs left an email out. With `readpst -e -j 0`, which turns its parallel work off, none of 100 did. Neither did any of 100 runs of `readpst -r`, which is what this viewer uses. All commands and pitfalls: [convert PST to MBOX with readpst](https://www.evermail.ai/guides/readpst-pst-to-mbox?utm_source=github-pst-mbox-inspect).
@@ -96,7 +100,9 @@ Without an option you see whether the file has a valid Outlook header, whether i
 brew install kallehiitola/evermail/pst-mbox-viewer
 ```
 
-**Windows, or without Homebrew.** You need [Python](https://www.python.org/downloads/) 3.9 or newer.
+**Windows.** [Download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip) and unpack it. Windows may ask whether you trust it, because the small start file is not signed; the Python inside is the signed one from python.org. The [workflow that builds and tries it](.github/workflows/windows.yml) is public.
+
+**Without Homebrew.** You need [Python](https://www.python.org/downloads/) 3.9 or newer.
 
 ```sh
 git clone https://github.com/kallehiitola/pst-mbox-viewer.git
@@ -137,4 +143,4 @@ pst-mbox-viewer --json archive.pst takeout.zip
 
 ## Licence
 
-MIT. Maintained by Ludoitte Oy, the company behind Evermail.
+MIT. The Windows ZIP also holds [readpst](https://github.com/pst-format/libpst) (GPL) and Python, with their licences; the source of readpst and its libraries is beside the ZIP on the release page. Maintained by Ludoitte Oy, the company behind Evermail.

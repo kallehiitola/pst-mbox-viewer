@@ -37,15 +37,6 @@ jobs:
         run: |
           $env:PATH = "$pwd\build\pst-mbox-viewer\readpst;$env:PATH"
           python -X utf8 tests\test_viewer.py -v
-      - name: ONE TIME the unchanged readpst on the same folder name
-        if: always()
-        shell: msys2 {0}
-        run: |
-          pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-libpst > /dev/null
-          perl -pe 'BEGIN{binmode STDIN;binmode STDOUT;$/=undef} s/I\0n\0b\0o\0x\0/I\0n\0?\0o\0x\0/g' tests/sample.pst > q.pst
-          mkdir -p o1 o2
-          /ucrt64/bin/readpst -r -D -o o1 q.pst; echo "unchanged readpst: exit $?"
-          build/pst-mbox-viewer/readpst/readpst.exe -r -D -o o2 q.pst; echo "ours: exit $?"
       - uses: actions/upload-artifact@v4
         with:
           name: windows

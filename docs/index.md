@@ -6,6 +6,10 @@ description: Free, open-source viewer that searches a PST, OST, MBOX or Google T
 
 `pst-mbox-viewer` is a free, open-source program that searches an Outlook PST or OST file, a large MBOX file or a Google Takeout ZIP on your own computer. You don't need Outlook, nothing is uploaded, and your file is never changed.
 
+**Windows:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag your file onto **Search a mail file**. Nothing to install.
+
+**Mac:**
+
 ```sh
 brew install kallehiitola/evermail/pst-mbox-viewer
 pst-mbox-viewer --search "invoice acme" archive.pst
@@ -18,6 +22,7 @@ It searches senders, recipients, subjects, the text of every email and the names
 | Your question | Answer |
 |---|---|
 | My PST file is 20 GB. How do I search it without Outlook? | [Search a large PST without Outlook](search-large-pst-without-outlook.md) |
+| How do I search a PST on Windows, offline and without Outlook? | [Search a PST on Windows](search-pst-on-windows.md) |
 | What opens a large MBOX file? | [Open a large MBOX file](open-large-mbox-file.md) |
 | How do I open a PST on a Mac? | [Open a PST on a Mac without Outlook](open-pst-on-mac.md) |
 | Why are emails missing after readpst? | [readpst leaves out Deleted Items unless you add -D](readpst-deleted-items-missing.md) |
