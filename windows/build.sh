@@ -21,7 +21,8 @@ cp "$root/windows/readpst.manifest" .
 echo '1 24 "readpst.manifest"' | windres -O coff -o manifest.o
 # As in MSYS2's own recipe: the code guards its Unix-only parts by this header.
 ac_cv_header_semaphore_h=no ./configure --disable-shared --disable-python --disable-dii CXXFLAGS="-O2 -std=c++0x"
-make -C src -j4 readpst.exe LIBS="$(sed -n 's/^LIBS = //p' src/Makefile) $PWD/manifest.o"
+make -C src -j4 libpst.la
+make -C src readpst.exe LIBS="$(sed -n 's/^LIBS = //p' src/Makefile) $PWD/manifest.o"
 cp COPYING "$app/licences/libpst.txt"
 exe=$(find src -name readpst.exe -size +100k | head -1)
 strip -o "$app/readpst/readpst.exe" "$exe"
