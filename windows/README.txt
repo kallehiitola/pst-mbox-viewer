@@ -7,9 +7,9 @@ WITHOUT COMMANDS
 Drag your mail file onto "Search a mail file". Type words to find, or the number of an email to read it.
 
 IN A TERMINAL
-pst-mbox-viewer.cmd --search "invoice acme" C:\mail\archive.pst
-pst-mbox-viewer.cmd --show 5017 C:\mail\archive.pst
-pst-mbox-viewer.cmd --help
+pst-mbox-viewer --search "invoice acme" C:\mail\archive.pst
+pst-mbox-viewer --show 5017 C:\mail\archive.pst
+pst-mbox-viewer --help
 
 The first search of a PST unpacks its emails into a folder beside it, archive.pst.mail. Have free disk space
 of one and a half times the file, and delete that folder when you are done.

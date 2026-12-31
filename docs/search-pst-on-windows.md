@@ -4,7 +4,7 @@ description: Free download that searches every email in an Outlook PST or OST fi
 ---
 # How to search a PST file on Windows without Outlook, offline
 
-[Download the ZIP for Windows](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it, and drag your PST onto **Search a mail file**. Type the words you are looking for. It lists every email that contains them, and you type an email's number to read it.
+[Download the ZIP for Windows](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it, and drag your PST onto **Search a mail file**. Type the words you are looking for. It lists every email that contains them, and you type an email's number to read it.
 
 It is free and open source. It needs no Outlook, no installation and no Python, and it works without internet. Your PST is only read, never changed or uploaded.
 
@@ -23,10 +23,10 @@ Sender, recipients, subject, the text of every email and the names of attachment
 ## With commands, or in a script
 
 ```bat
-pst-mbox-viewer.cmd --search "invoice acme" C:\mail\archive.pst
-pst-mbox-viewer.cmd --from anna --since 2019-01-01 --until 2019-12-31 C:\mail\archive.pst
-pst-mbox-viewer.cmd --show 5017 C:\mail\archive.pst
-pst-mbox-viewer.cmd --save 5017 --out C:\mail C:\mail\archive.pst
+pst-mbox-viewer --search "invoice acme" C:\mail\archive.pst
+pst-mbox-viewer --from anna --since 2019-01-01 --until 2019-12-31 C:\mail\archive.pst
+pst-mbox-viewer --show 5017 C:\mail\archive.pst
+pst-mbox-viewer --save 5017 --out C:\mail C:\mail\archive.pst
 ```
 
 `--save` writes the email with its attachments as an `.eml` file. `--json` prints one JSON object for each email.

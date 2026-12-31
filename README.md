@@ -8,7 +8,7 @@ macOS, Linux and Windows. One Python file, MIT licence. Made by [Evermail](https
 
 ## Open and search a PST file without Outlook
 
-**On Windows 10 or 11:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag your PST onto **Search a mail file**. Type the words to find, then an email's number to read it. Everything is inside: no Outlook, no Python, no installation. In a terminal it is `pst-mbox-viewer.cmd`, with the same options as below.
+**On Windows 10 or 11:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag your PST onto **Search a mail file**. Type the words to find, then an email's number to read it. Everything is inside: no Outlook, no Python, no installation. In a terminal it is `pst-mbox-viewer`, with the same options as below.
 
 **On a Mac,** with [Homebrew](https://brew.sh):
 
@@ -67,7 +67,7 @@ The largest mailbox inside the `.zip` or `.tgz` is read straight from the archiv
 
 ## Using readpst yourself
 
-**Looking for `readpst.exe`?** The [Windows ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip) has one in its `readpst` folder, built from the source in public. It has [one repair](windows/readpst.patch): Outlook allows folder names with characters that Windows refuses, such as `?`, and the unchanged program stops at the first one.
+**Looking for `readpst.exe`?** The [Windows ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip) has one in its `readpst` folder, built from the source in public. It has [one repair](windows/readpst.patch): Outlook allows folder names with characters that Windows refuses, such as `?`, and the unchanged program stops at the first one.
 
 **Add `-D` to get the Deleted Items folder.** Without it, readpst (0.6.76) leaves that folder out and says nothing. In our test PST of 200,000 emails that was 6,000 of them. This viewer adds it for you.
 
@@ -100,7 +100,7 @@ Without an option you see whether the file has a valid Outlook header, whether i
 brew install kallehiitola/evermail/pst-mbox-viewer
 ```
 
-**Windows.** [Download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip) and unpack it. Windows may ask whether you trust it, because the small start file is not signed; the Python inside is the signed one from python.org. The [workflow that builds and tries it](.github/workflows/windows.yml) is public.
+**Windows.** [Download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip) and unpack it. Windows may ask whether you trust it, because the small start file is not signed; the Python inside is the signed one from python.org. The [workflow that builds and tries it](.github/workflows/windows.yml) is public.
 
 **Without Homebrew.** You need [Python](https://www.python.org/downloads/) 3.9 or newer.
 

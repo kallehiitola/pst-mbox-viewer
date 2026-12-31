@@ -4,11 +4,11 @@ description: Search every email in a very large PST offline with one free comman
 ---
 # How to open and search a 20 GB PST file without Outlook
 
-On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag the PST onto it. On a Mac, run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. Either way it searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
+On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag the PST onto it. On a Mac, run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. Either way it searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
 
 ## Search it offline
 
-**Windows 10 and 11:** unpack [the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), drag the PST onto **Search a mail file** and type the words to find. Details: [search a PST on Windows](search-pst-on-windows.md).
+**Windows 10 and 11:** unpack [the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), drag the PST onto **Search a mail file** and type the words to find. Details: [search a PST on Windows](search-pst-on-windows.md).
 
 ```sh
 # macOS

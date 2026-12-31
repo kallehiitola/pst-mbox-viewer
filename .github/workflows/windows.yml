@@ -27,10 +27,12 @@ jobs:
           Copy-Item tests\sample.pst "$dir\old mail.pst"
           $env:PATH = "C:\Windows\System32;C:\Windows"
           & "$app\readpst\readpst.exe" -V
-          $found = & "$app\pst-mbox-viewer.cmd" --search invoice "$dir\old mail.pst"
+          $found = & "$app\pst-mbox-viewer.exe" --search invoice "$dir\old mail.pst"
           $found | Select-Object -First 5
           if (@($found | Where-Object { $_ -match '^ +\d+  20' }).Count -eq 0) { throw "nothing found" }
-          & "$app\pst-mbox-viewer.cmd" --show 473 "$dir\old mail.pst" | Select-Object -First 5
+          & "$app\pst-mbox-viewer.exe" --search nothinglikethis "$dir\no such file.pst"
+          if ($LASTEXITCODE -ne 1) { throw "a missing file must end with 1, not $LASTEXITCODE" }
+          & "$app\pst-mbox-viewer.exe" --show 473 "$dir\old mail.pst" | Select-Object -First 5
           "invoice`n473`n" | & "$app\Search a mail file.cmd" "$dir\old mail.pst" | Select-Object -Last 20
       - name: All tests with this readpst
         shell: pwsh

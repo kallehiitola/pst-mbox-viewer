@@ -6,7 +6,7 @@ description: Free, open-source viewer that searches a PST, OST, MBOX or Google T
 
 `pst-mbox-viewer` is a free, open-source program that searches an Outlook PST or OST file, a large MBOX file or a Google Takeout ZIP on your own computer. You don't need Outlook, nothing is uploaded, and your file is never changed.
 
-**Windows:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag your file onto **Search a mail file**. Nothing to install.
+**Windows:** [download the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag your file onto **Search a mail file**. Nothing to install.
 
 **Mac:**
 

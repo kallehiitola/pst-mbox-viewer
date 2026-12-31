@@ -22,7 +22,7 @@ import tarfile
 import tempfile
 import zipfile
 
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 PST_MAGIC = b"!BDN"
 OUTLOOK_ANSI_LIMIT_GB = 2.0
 OUTLOOK_UNICODE_DEFAULT_GB = 50.0

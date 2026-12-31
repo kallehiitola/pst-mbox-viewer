@@ -47,7 +47,8 @@ curl -fsSL --retry 3 -o build/python.zip "https://www.python.org/ftp/python/$pyt
 echo "$python_sha256  build/python.zip" | sha256sum -c -
 unzip -q build/python.zip -d "$app/python"
 cp bin/pst-mbox-viewer "$app/pst-mbox-viewer.py"
-cp windows/pst-mbox-viewer.cmd "windows/Search a mail file.cmd" "$app/"
+cp "windows/Search a mail file.cmd" "$app/"
+gcc -O2 -s -municode -static -o "$app/pst-mbox-viewer.exe" windows/launcher.c
 cp LICENSE "$app/licences/pst-mbox-viewer.txt"
 unix2dos -q -n windows/README.txt "$app/README.txt"
 (cd build && zip -qr ../dist/pst-mbox-viewer-windows-x64.zip pst-mbox-viewer && cd sources && zip -qr ../../dist/readpst-windows-sources.zip .)
