@@ -46,4 +46,4 @@ The first search unpacks the PST once, into a folder beside it, and builds an in
 1. **readpst leaves out Deleted Items** and doesn't say so, unless you add `-D`. [Our test](readpst-deleted-items-missing.md) lost 6,000 of 200,000 emails that way. This program adds it for you.
 2. **Work on a copy if the PST is still in use.** Outlook locks a file it has open.
 
-More: [search a PST on Windows](search-pst-on-windows.md), [open a PST on a Mac](open-pst-on-mac.md), [size limits of PST and OST files](outlook-pst-ost-limits-and-orphaned-ost.md).
+More: [free PST viewers compared](https://www.evermail.ai/compare/free-pst-viewers), [search a PST on Windows](search-pst-on-windows.md), [open a PST on a Mac](open-pst-on-mac.md), [size limits of PST and OST files](outlook-pst-ost-limits-and-orphaned-ost.md).

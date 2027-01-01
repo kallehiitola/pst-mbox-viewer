@@ -4,7 +4,7 @@ description: Four free ways to open a PST on a Mac without Outlook. Install a vi
 ---
 # How to open a large PST file on a Mac without Outlook
 
-Install [Evermail Viewer](https://www.evermail.ai/download), a free app that opens the PST without internet, shows your Outlook folders and finds emails by sender or subject. To search the text of every email offline, use one command in Terminal. Both work on Apple Silicon and Intel Macs, need no Outlook and upload nothing. Apple Mail can't open a PST by itself.
+Install [Evermail for Mac](https://www.evermail.ai/download), a free app that opens the PST without internet, shows every email in your Outlook folders and finds them by sender or subject. It has no limit on emails, files or file size. To search the text of every email offline, use one command in Terminal. Both work on Apple Silicon and Intel Macs, need no Outlook and upload nothing. Apple Mail can't open a PST by itself.
 
 ## 1. Install a viewer that works offline
 
@@ -28,6 +28,10 @@ Open the [free PST viewer for Mac](https://www.evermail.ai/formats/pst-viewer-ma
 ## 4. Bring it into Apple Mail
 
 After the first search there is a folder beside your PST, `archive.pst.mail`, with one MBOX file for each Outlook folder. In Apple Mail choose **File, Import Mailboxes, Files in mbox format** and pick that folder. Mail makes its own copy, so have the space for it.
+
+## Check what a free version shows
+
+Some free Mac viewers open only part of your mail. On 1 January 2027, in the makers' own words, MailTrove "reads the 10 newest" emails in each folder and Sherlock Forensics PST Viewer "previews 50 messages per folder with 3 file opens per day". Evermail for Mac shows every email. The whole table: [free PST viewers compared](https://www.evermail.ai/compare/free-pst-viewers).
 
 ## Which one?
 

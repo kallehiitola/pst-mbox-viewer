@@ -25,6 +25,7 @@ It searches senders, recipients, subjects, the text of every email and the names
 | How do I search a PST on Windows, offline and without Outlook? | [Search a PST on Windows](search-pst-on-windows.md) |
 | What opens a large MBOX file? | [Open a large MBOX file](open-large-mbox-file.md) |
 | How do I open a PST on a Mac? | [Open a PST on a Mac without Outlook](open-pst-on-mac.md) |
+| Which free PST viewer shows every email? | [Free PST viewers compared](https://www.evermail.ai/compare/free-pst-viewers): what each free version shows, searches and saves |
 | Why are emails missing after readpst? | [readpst leaves out Deleted Items unless you add -D](readpst-deleted-items-missing.md) |
 | Does Thunderbird still have a 4 GB limit? | [MBOX files over 4 GB and over 50 GB in Thunderbird](thunderbird-large-mbox-test.md) |
 | How do we keep a former employee's PST searchable? | [Keep a former employee's PST searchable](former-employee-pst-searchable.md) |
