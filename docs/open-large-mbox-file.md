@@ -4,11 +4,11 @@ description: Search a Gmail Takeout or Thunderbird MBOX of many gigabytes offlin
 ---
 # What opens a large MBOX file?
 
-`pst-mbox-viewer` searches a large MBOX file in one command, on macOS, Linux and Windows: `pst-mbox-viewer --search "invoice" mail.mbox`. The first search reads the whole file and builds an index beside it, so the next ones take seconds or less. It is free and open source, and nothing is uploaded.
+On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag the MBOX file onto **Search a mail file**. On a Mac or Linux, one command does it: `pst-mbox-viewer --search "invoice" mail.mbox`. The first search reads the whole file and builds an index beside it, so the next ones take seconds or less. It is free and open source, and nothing is uploaded.
 
 | Tool | Large files | Searches | Needs |
 |---|---|---|---|
-| pst-mbox-viewer (this one) | No limit of its own | Sender, recipients, subject, text, attachment names | A terminal |
+| pst-mbox-viewer (this one) | No limit of its own | Sender, recipients, subject, text, attachment names | Windows: unpack a ZIP. Mac and Linux: a terminal |
 | [Evermail Viewer](https://www.evermail.ai/download), a free app | Opens files of many gigabytes | Sender, recipients, subject | One click to install on Mac, Windows or Linux. Works offline |
 | [Free MBOX viewer in the browser](https://www.evermail.ai/formats/mbox) | Opens files of many gigabytes | Sender, recipients, subject | Only a browser. The file is not uploaded |
 | Thunderbird with ImportExportTools NG | Up to 50 GB for one file | Everything, after it has indexed the mail | Free disk space as large as the file |

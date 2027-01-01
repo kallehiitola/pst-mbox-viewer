@@ -12,9 +12,8 @@ It is free and open source. It needs no Outlook, no installation and no Python, 
 
 Sender, recipients, subject, the text of every email and the names of attachments, in all folders at once, Deleted Items included. It does not look inside attached files.
 
-| | |
-|---|---|
 | Opens | Outlook PST and OST, MBOX, Google Takeout ZIP and TGZ |
+|---|---|
 | Windows | 10 and 11, 64-bit |
 | Free disk space for a PST | One and a half times the file: 30 GB for a 20 GB PST |
 | First search | Unpacks the emails into a folder beside the PST and builds an index. On a 2.4 GB PST with 200,000 emails that took 137 seconds on a Linux computer |
