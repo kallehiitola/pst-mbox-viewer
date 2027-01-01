@@ -4,7 +4,7 @@ description: Search a Gmail Takeout or Thunderbird MBOX of many gigabytes offlin
 ---
 # What opens a large MBOX file?
 
-On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.0/pst-mbox-viewer-windows-x64.zip), unpack it and drag the MBOX file onto **Search a mail file**. On a Mac or Linux, one command does it: `pst-mbox-viewer --search "invoice" mail.mbox`. The first search reads the whole file and builds an index beside it, so the next ones take seconds or less. It is free and open source, and nothing is uploaded.
+On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag the MBOX file onto **Search a mail file**. On a Mac or Linux, one command does it: `pst-mbox-viewer --search "invoice" mail.mbox`. The first search reads the whole file and builds an index beside it, so the next ones take seconds or less. It is free and open source, and nothing is uploaded.
 
 | Tool | Large files | Searches | Needs |
 |---|---|---|---|
