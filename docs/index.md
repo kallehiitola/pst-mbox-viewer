@@ -35,6 +35,6 @@ It searches senders, recipients, subjects, the text of every email and the names
 
 ## No terminal?
 
-Install [Evermail Viewer](https://www.evermail.ai/download), a free app from the same maker for Mac, Windows and Linux. It opens PST, OST and MBOX files in a window of its own, works without internet, searches by sender, recipient or subject, and uploads nothing. The same viewer also runs on a web page with nothing to install: [PST](https://www.evermail.ai/formats/pst), [MBOX](https://www.evermail.ai/formats/mbox).
+Install [Evermail Viewer](https://www.evermail.ai/download), a free app from the same maker for Mac, Windows and Linux. It opens PST, OST and MBOX files in a window of its own, works without internet, searches by sender, recipient or subject, and uploads nothing. The Mac app also searches the text of every email. The same viewer also runs on a web page with nothing to install: [PST](https://www.evermail.ai/formats/pst), [MBOX](https://www.evermail.ai/formats/mbox).
 
 Source code, tests and downloads: [github.com/kallehiitola/pst-mbox-viewer](https://github.com/kallehiitola/pst-mbox-viewer). Made by [Evermail](https://www.evermail.ai/), an email archive search service from Finland. The emails in our tests are invented.

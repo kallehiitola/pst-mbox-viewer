@@ -4,11 +4,13 @@ description: Search every email in a very large PST offline with one free comman
 ---
 # How to open and search a 20 GB PST file without Outlook
 
-On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag the PST onto it. On a Mac, run one free command: `pst-mbox-viewer --search "invoice" archive.pst`. Either way it searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
+On Windows, [download our free search program](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), unpack it and drag the PST onto it. On a Mac, download [Evermail for Mac](https://www.evermail.ai/download), a free app, or run one command: `pst-mbox-viewer --search "invoice" archive.pst`. Each of them searches every email in the PST on your own computer, with no Outlook and nothing uploaded. A browser viewer opens the same file with nothing to install and finds emails by sender or subject.
 
 ## Search it offline
 
 **Windows 10 and 11:** unpack [the ZIP](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/v0.6.1/pst-mbox-viewer-windows-x64.zip), drag the PST onto **Search a mail file** and type the words to find. Details: [search a PST on Windows](search-pst-on-windows.md).
+
+**Mac, in a window:** [download Evermail for Mac](https://github.com/kallehiitola/pst-mbox-viewer/releases/download/mac-1.1/Evermail-PST-MBOX-Viewer.dmg), open the PST and type a word in the search box. Nothing is unpacked beside the file. In Terminal:
 
 ```sh
 # macOS
@@ -36,7 +38,8 @@ The first search unpacks the PST once, into a folder beside it, and builds an in
 | Way | Searches | Uploads the file | Fits |
 |---|---|---|---|
 | This program | Sender, subject, text, attachment names, from an index | No | Finding emails yourself, offline, again and again |
-| [Evermail Viewer](https://www.evermail.ai/download), a free app for Mac, Windows and Linux | Sender, recipients, subject | No | Opening the PST in a window, also without internet |
+| [Evermail for Mac](https://www.evermail.ai/download), a free app | Sender, recipients, subject, text | No | Finding emails in a window on a Mac, offline |
+| [Evermail Viewer](https://www.evermail.ai/download) for Windows and Linux | Sender, recipients, subject | No | Opening the PST in a window, also without internet |
 | [Free PST viewer in the browser](https://www.evermail.ai/formats/pst) | Sender, recipients, subject | No | Reading folders and finding an email right away |
 | [Evermail](https://www.evermail.ai/guides/open-large-pst-file) | Everything in the emails, indexed for quick searches | Yes, to servers in the EU | Searching again and again, or with colleagues |
 | readpst, then Thunderbird or Apple Mail | Everything, in the mail program | No | Moving the mail into a mail program |
